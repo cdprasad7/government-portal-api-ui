@@ -1,0 +1,107 @@
+AAMBU government portal: Git setup and GitHub push (Windows Command Prompt)
+
+Project folder: F:\claude Aaambu\aambu-gov-portal-01\aambu-gov
+These commands are for the government frontend, not the hospital portal or backend.
+
+Government UI description:
+This Next.js 14 and TypeScript frontend provides the AAMBU 108 government
+workspace. It includes a staff sign-in flow, a state dashboard for emergency
+incidents, ambulance activity and hospital readiness, and navigation for live
+operations, hospitals, ambulance fleet, analytics, reports, staff and settings.
+The interface uses a dark teal sidebar, compact responsive headings and cards,
+and an India-and-tricolour illustration on the sign-in page. Maps show demo
+incident, ambulance and hospital locations. Current screen data and sign-in
+behaviour are prototypes; backend API integration and real authentication
+remain to be connected.
+
+1. Open Windows Command Prompt (cmd.exe) and enter this project folder:
+
+   cd /d "F:\claude Aaambu\aambu-gov-portal-01\aambu-gov"
+
+2. Check the repository state:
+
+   git status
+
+   As checked on 7 Dec 2026, this folder is not yet a Git repository. If it
+   remains that way, initialize it and create the government portal branch:
+
+   git init
+   git switch -c government-portal-api-ui
+   git branch --show-current
+
+   The last command should print government-portal-api-ui. If a repository or
+   branch has been created in the meantime, inspect it and use git switch
+   government-portal-api-ui instead of recreating it.
+
+3. Check the Git identity before committing:
+
+   git config user.name
+   git config user.email
+
+   The currently configured identity is cdprasad7 / lpalav350@gmail.com.
+   If these commands show different values, verify the intended account first.
+
+4. Review ignored and private files before staging. The current .gitignore
+   ignores node_modules, .next, next-env.d.ts, and *.tsbuildinfo. Check it:
+
+   type .gitignore
+   git check-ignore node_modules/ .next/ tsconfig.tsbuildinfo
+
+   If you use .env.local or any credential, database, or local-only folder,
+   add its path to .gitignore before staging. Check each such path with
+   git check-ignore. Do not commit secrets or generated output.
+
+5. Review the files that will enter the first commit:
+
+   git status --short
+   git add .
+   git diff --cached --stat
+   git diff --cached --name-only
+
+   If an unintended file is staged, unstage it with git restore --staged
+   followed by its path. Review again before committing.
+
+6. Commit the reviewed portal files:
+
+   git commit -m "Add government portal frontend"
+
+7. Use the government portal GitHub repository URL supplied by GitHub:
+
+   https://github.com/cdprasad7/government-portal-api-ui.git
+
+   Check whether origin already exists before adding it:
+
+   git remote -v
+   git remote add origin https://github.com/cdprasad7/government-portal-api-ui.git
+   git remote -v
+
+   Use git remote add only when origin does not already exist. If it exists
+   with the wrong URL, use:
+
+   git remote set-url origin https://github.com/cdprasad7/government-portal-api-ui.git
+
+   GitHub's Quick Setup also shows commands to append to README.md, commit
+   only README.md as "first commit", and rename the branch to main. This
+   project's README.md already describes the portal. The steps above commit
+   the reviewed frontend files on government-portal-api-ui, so those Quick
+   Setup commands are not needed for this workflow.
+
+8. Push and verify this branch:
+
+   git push -u origin government-portal-api-ui
+   git status
+   git branch -vv
+
+   Use Git Credential Manager or browser sign-in if GitHub asks you to log in.
+
+For later changes on this same branch:
+
+   git switch government-portal-api-ui
+   git pull --rebase origin government-portal-api-ui
+   git status --short
+   git add <reviewed-paths>
+   git diff --cached --name-only
+   git commit -m "Describe the government portal changes"
+   git push
+
+To merge into main, open and review a GitHub pull request.

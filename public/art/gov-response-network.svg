@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 280" role="img" aria-labelledby="title desc">
+  <title id="title">India emergency care network</title>
+  <desc id="desc">An ambulance travels toward a public hospital while emergency network signals connect care across the state.</desc>
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ceebf6"/><stop offset="1" stop-color="#eaf8f7"/></linearGradient><filter id="shadow" x="-20%" y="-30%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#23616d" flood-opacity=".13"/></filter></defs>
+  <rect width="700" height="280" fill="url(#sky)"/>
+  <circle cx="605" cy="44" r="32" fill="#fff0b6"/>
+  <path d="M0 205Q128 171 270 199T525 198 700 180V280H0Z" fill="#d7f0e8"/><path d="M0 224Q163 203 347 226T700 211V280H0Z" fill="#c6e9df"/>
+  <g opacity=".58" fill="#a7d8d2"><rect x="22" y="150" width="23" height="61" rx="3"/><rect x="54" y="172" width="24" height="39" rx="3"/><rect x="85" y="159" width="28" height="52" rx="3"/><rect x="565" y="169" width="24" height="49" rx="3"/><rect x="598" y="153" width="29" height="65" rx="3"/><rect x="637" y="175" width="21" height="43" rx="3"/></g>
+  <g opacity=".52" stroke="#0b9c91" stroke-width="2" fill="none"><circle cx="156" cy="114" r="44" stroke-dasharray="5 6"/><circle cx="156" cy="114" r="31"/><path d="M156 66v-17m-48 65H91m113 0h17"/></g>
+  <g transform="translate(145 103)"><circle cx="11" cy="11" r="16" fill="#fff" opacity=".94"/><circle cx="11" cy="11" r="10" fill="#0b8c86"/><path d="M11 5v12m-6-6h12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g>
+  <g filter="url(#shadow)">
+    <rect x="238" y="84" width="305" height="135" rx="7" fill="#fff" stroke="#bcdce0" stroke-width="2"/>
+    <path d="M238 84h305v23H238Z" fill="#075e65"/>
+    <path d="M238 107h305v5H238Z" fill="#f4964f"/><path d="M238 112h305v5H238Z" fill="#fff"/><path d="M238 117h305v5H238Z" fill="#2fa873"/>
+    <rect x="352" y="65" width="74" height="19" rx="4" fill="#fff"/><path d="M389 68v13m-7-6.5h14" stroke="#e5223d" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#bee7f0"><rect x="255" y="137" width="37" height="39" rx="3"/><rect x="305" y="137" width="37" height="39" rx="3"/><rect x="439" y="137" width="37" height="39" rx="3"/><rect x="489" y="137" width="37" height="39" rx="3"/></g>
+    <rect x="367" y="168" width="47" height="51" fill="#087e7c"/><path d="M390 168v51" stroke="#c8efea" stroke-width="2"/>
+    <path d="M225 219h331" stroke="#8cbdb9" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(478 32)"><path d="M0 0v43" stroke="#22616a" stroke-width="2"/><path d="M1 1h58v10H1Z" fill="#f7954b"/><path d="M1 11h58v10H1Z" fill="#fff"/><path d="M1 21h58v10H1Z" fill="#2fa873"/><circle cx="30" cy="16" r="5" fill="none" stroke="#2b63a0" stroke-width="1.2"/></g>
+  <g opacity=".8" fill="none" stroke="#0c9991" stroke-width="2.5" stroke-linecap="round"><path d="M181 127Q210 106 240 120" stroke-dasharray="6 6"/><path d="M541 131Q587 105 622 145" stroke-dasharray="6 6"/></g>
+  <g transform="translate(605 133)"><circle cx="10" cy="10" r="15" fill="#fff"/><circle cx="10" cy="10" r="9" fill="#287dbc"/><path d="M10 4v12m-6-6h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
+  <path d="M0 238Q344 226 700 238v42H0Z" fill="#bdd8d8"/><path d="M0 253h700" stroke="#fff" stroke-width="3" stroke-dasharray="28 22" opacity=".8"/>
+  <g transform="translate(57 172)" filter="url(#shadow)"><rect x="0" y="21" width="154" height="54" rx="9" fill="#fff" stroke="#cbdfe3" stroke-width="2"/><path d="M99 21h28l27 24v30H99Z" fill="#fff" stroke="#cbdfe3" stroke-width="2"/><rect x="112" y="31" width="25" height="19" rx="3" fill="#b5e2ed"/><rect x="0" y="58" width="154" height="9" fill="#e5223d"/><path d="M35 34v20m-10-10h20" stroke="#e5223d" stroke-width="5" stroke-linecap="round"/><rect x="62" y="14" width="27" height="6" rx="3" fill="#e5223d"/><circle cx="32" cy="75" r="10" fill="#173743"/><circle cx="120" cy="75" r="10" fill="#173743"/></g>
+  <path d="M0 274h116l9-13 9 19 11-31 10 23 9-12h536" fill="none" stroke="#e5223d" stroke-width="2.5"/>
+</svg>
