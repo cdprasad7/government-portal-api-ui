@@ -1,4 +1,39 @@
-node_modules
-.next
+
+# Dependencies
+node_modules/
+
+# Next.js generated files
+.next/
+out/
 next-env.d.ts
 *.tsbuildinfo
+
+# Environment configuration
+.env
+.env.*
+!.env.example
+
+# Authentication and session files
+*cookies*.txt
+*login-result*.json
+
+# Local backups
+*backup*
+*.bak
+
+# Local API testing files
+/backend-openapi.json
+/phase11-api.txt
+/phase11-page.txt
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db

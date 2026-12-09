@@ -8,16 +8,149 @@ import { LanguageSelect } from "./i18n";
 import { useGovPopup } from "./gov-popups";
 import { GOV_NAV, alertItems, SCREENS } from "@/lib/gov";
 import { BRAND } from "@/lib/brand";
+import { sessionFetch } from "@/lib/session";
 
 export function GovShell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { show } = useGovPopup();
+const [profile, setProfile] = useState<{
+  username: string;
+  role: string;
+  district_id: string | null;
+} | null>(null);
+
+useEffect(() => {
+  let active = true;
+
+  async function loadProfile() {
+    try {
+      const response = await sessionFetch("/api/bridge/me", {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+
+      if (!active) return;
+
+      if (response.status === 401 || response.status === 403) {
+        window.location.replace("/login");
+        return;
+      }
+
+      if (!response.ok) return;
+
+      const user = await response.json();
+
+      if (!active) return;
+
+      if (
+  user.role !== "government_officer" &&
+  user.role !== "government_admin"
+) {
+        window.location.replace("/login");
+        return;
+      }
+
+      setProfile(user);
+    } catch {
+      if (active) setProfile(null);
+    }
+  }
+
+  void loadProfile();
+
+  const timer = window.setInterval(loadProfile, 15000);
+
+  return () => {
+    active = false;
+    window.clearInterval(timer);
+  };
+}, []);
+
+const profileName = profile?.username ?? "Loading...";
+
+const profileRole = profile
+  ? profile.role
+      .split("_")
+      .map((word) =>
+        word.charAt(0).toUpperCase() + word.slice(1)
+      )
+      .join(" ")
+  : "Verifying account";
+
+const profileInitials = profile
+  ? profile.username
+      .split(/[_\s]+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word.charAt(0).toUpperCase())
+      .join("")
+  : "--";
   const [menu, setMenu] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [openG, setOpenG] = useState<string | null>(null);
   const [flyout, setFlyout] = useState<{ label: string; top: number } | null>(null);
   const [prof, setProf] = useState(false);
   const [bell, setBell] = useState(false);
+const [notifications, setNotifications] = useState<{
+  id: string;
+  status: string | null;
+  data: {
+    title?: string;
+    message?: string;
+    body?: string;
+    read_at?: string;
+    trip_id?: string;
+  };
+  created_at: string;
+}[]>([]);
+
+const [notificationError, setNotificationError] =
+  useState("");
+
+useEffect(() => {
+  let active = true;
+
+  async function loadNotifications() {
+    try {
+      const response = await sessionFetch(
+  "/api/bridge/notifications",
+        {
+          credentials: "same-origin",
+          cache: "no-store",
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Notifications unavailable");
+      }
+
+      const result = await response.json();
+
+      if (active) {
+        setNotifications(result);
+        setNotificationError("");
+      }
+    } catch {
+      if (active) {
+        setNotificationError(
+          "Unable to load notifications."
+        );
+      }
+    }
+  }
+
+  void loadNotifications();
+
+  const timer = window.setInterval(
+    loadNotifications,
+    15000
+  );
+
+  return () => {
+    active = false;
+    window.clearInterval(timer);
+  };
+}, []);
   const pr = useRef<HTMLDivElement>(null);
   const flyoutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isOn = (h?: string) => !!h && (path === h || path.startsWith(h + "/"));
@@ -95,22 +228,64 @@ export function GovShell({ children }: { children: ReactNode }) {
       <div className="g-main">
         <header className="g-banner" ref={pr}>
           <button className="g-burger" aria-label="Toggle sidebar" aria-expanded={menu || !collapsed} onClick={toggleMenu}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M4 7h16M4 12h10M4 17h16" /></svg></button>
-          <div className="g-header-search" role="search"><span className="lead"><Icon name="search" size={16} /></span><input type="search" aria-label="Search government portal" placeholder="Search incidents, ambulances, hospitals…" /></div>
+          <div className="g-header-search" role="search"><span className="lead"><Icon name="search" size={16} /></span><input type="search" aria-label="Search government portal" placeholder="Search incidents, ambulances, hospitalsΓÇª" /></div>
           <div className="g-banner-spacer" />
           <div className="g-tools">
             <span className="g-portal-pill"><Icon name="hospital" size={16} />{BRAND.bannerTitle}</span>
             <LanguageSelect />
             <div className="g-pop">
-              <button className="g-bell" aria-label="Notifications" aria-expanded={bell} onClick={() => { setBell(!bell); setProf(false); }}><Icon name="notifications" size={19} /><span>3</span></button>
-              {bell && <div className="g-menu g-notif" role="menu"><h3>Active Alerts <b>(3)</b></h3>{alertItems.slice(0, 4).map(([t, m, tm]) => <div key={m} className={`ga ${t}`}><Icon name="warning" size={16} /><span>{m}</span><time>{tm}</time></div>)}<Link href="/alerts" className="link">View All →</Link></div>}
+              <button className="g-bell" aria-label="Notifications" aria-expanded={bell} onClick={() => { setBell(!bell); setProf(false); }}><Icon name="notifications" size={19} />{!notificationError && notifications.some(n=>n.status!=="read" && !n.data.read_at) && (
+  <span>{notifications.filter(n=>n.status!=="read" && !n.data.read_at).length}</span>
+)}</button>
+
+{bell && (
+  <div className="g-menu g-notif" role="menu">
+    <h3>
+      Notifications <b>({notifications.filter(n=>n.status!=="read" && !n.data.read_at).length} unread)</b>
+    </h3>
+
+    {notificationError ? (
+      <p className="small muted">
+        {notificationError}
+      </p>
+    ) : notifications.length === 0 ? (
+      <p className="small muted">
+        No notifications available.
+      </p>
+    ) : (
+      notifications.slice(0, 4).map((item) => (
+        <div key={item.id} className="ga blue">
+          <Icon name="notifications" size={16} />
+
+          <span>
+            {item.data.title ||
+              item.data.body || item.data.message ||
+              "Notification"}
+          </span>
+
+          <time>
+            {new Date(
+              item.created_at
+            ).toLocaleString("en-IN")}
+          </time>
+        </div>
+      ))
+    )}
+
+    <Link href="/alerts" className="link">
+      View All →
+    </Link>
+  </div>
+)}
+
             </div>
             <div className="g-pop">
-              <button className={`g-prof${prof ? " open" : ""}`} aria-label={`${BRAND.userName} account menu`} aria-haspopup="menu" aria-expanded={prof} onClick={() => { setProf(!prof); setBell(false); }}>
-                <span className="g-prof-avatar" aria-hidden="true">GA</span><span className="g-prof-copy"><b>{BRAND.userName}</b><small>{BRAND.userRole}</small></span>
+              <button className={`g-prof${prof ? " open" : ""}`} aria-label={`${profileName} account menu`} aria-haspopup="menu" aria-expanded={prof} onClick={() => { setProf(!prof); setBell(false); }}>
+                <span className="g-prof-avatar" aria-hidden="true">{profileInitials}</span><span className="g-prof-copy"><b>{profileName}</b><small>{profileRole}</small></span>
                 <svg className="g-prof-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
               </button>
               {prof && <div className="g-menu g-profile-menu" role="menu" aria-label="Account">
-                <div className="g-profile-head"><span className="g-profile-avatar" aria-hidden="true">GA</span><span><b>{BRAND.userName}</b><small>{BRAND.userRole}</small></span></div>
+                <div className="g-profile-head"><span className="g-profile-avatar" aria-hidden="true">{profileInitials}</span><span><b>{profileName}</b><small>{profileRole}</small></span></div>
                 <div className="g-profile-links">
                   <Link href="/profile-settings" role="menuitem" onClick={() => setProf(false)}><Icon name="settings" size={17} /><span>Profile &amp; Settings</span></Link>
                   <Link href="/audit-logs" role="menuitem" onClick={() => setProf(false)}><Icon name="records" size={17} /><span>Audit Logs</span></Link>
@@ -123,13 +298,13 @@ export function GovShell({ children }: { children: ReactNode }) {
         <div className="g-util">
           <nav className="g-crumbs" aria-label="Breadcrumb">
             <Link href="/dashboard" aria-label="Dashboard"><Icon name="dashboard" size={15} /></Link>
-            {path === "/dashboard" && <><i>›</i><b>Dashboard</b></>}
-            {grp && <><i>›</i><span>{grp.label}</span></>}
-            {cur && <><i>›</i><b>{cur.title}</b></>}
+            {path === "/dashboard" && <><i>ΓÇ║</i><b>Dashboard</b></>}
+            {grp && <><i>ΓÇ║</i><span>{grp.label}</span></>}
+            {cur && <><i>ΓÇ║</i><b>{cur.title}</b></>}
           </nav>
         </div>
         <main id="content" className="g-content" tabIndex={-1}>{children}</main>
-        <footer className="g-foot"><span>Emergency helpline <b>108</b> · {BRAND.org}</span><span>© 2026 {BRAND.org}. All rights reserved.</span></footer>
+        <footer className="g-foot"><span>Emergency helpline <b>108</b> ┬╖ {BRAND.org}</span><span>┬⌐ 2026 {BRAND.org}. All rights reserved.</span></footer>
       </div>
     </div>
   );

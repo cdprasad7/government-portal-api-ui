@@ -60,15 +60,12 @@ export function DataTable({ head, rows, title, compact, pageSize = 10 }: { head:
     try {
       const body = exBody();
       if (kind === "csv") {
-        const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+        const esc = (v: string) => `"${(/^[\s]*[=+@\-]/.test(v) ? "'" + v : v).replace(/"/g, '""')}"`;
         const csv = [exHead, ...body].map((r) => r.map(esc).join(",")).join("\r\n");
         download(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }), fileBase + ".csv");
       } else if (kind === "xlsx") {
-        const XLSX = await import("xlsx");
-        const ws = XLSX.utils.aoa_to_sheet([exHead, ...body]);
-        ws["!cols"] = exHead.map((h, c) => ({ wch: Math.min(40, Math.max(h.length, ...body.map((r) => r[c].length)) + 2) }));
-        const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Data");
-        XLSX.writeFile(wb, fileBase + ".xlsx");
+        const { downloadExcel } = await import("@/lib/excel-export");
+        downloadExcel([exHead, ...body], fileBase + ".xlsx", "Data");
       } else {
         const { jsPDF } = await import("jspdf");
         const autoTable = (await import("jspdf-autotable")).default;

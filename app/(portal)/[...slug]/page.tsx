@@ -1,13 +1,60 @@
 "use client";
-import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useState } from "react";
-import { Bar, Btn, Callout, Card, DataTable, Field, Icon, PageHead, Select, Stat, Status, Toggle } from "@/components/ui";
-import { BarChart, Donut, LineChart } from "@/components/charts";
-import { GovMap } from "@/components/gov-map";
-import { useGovPopup, type PopupId } from "@/components/gov-popups";
-import { alertItems, bySlug, HOSPITALS, ROLE_MATRIX, type FormField, type ScreenDef } from "@/lib/gov";
 
+import Link from "next/link";
+import { GovPhase14, phase14Slugs } from "@/components/gov-phase14";
+import { GovPhase13, phase13Slugs } from "@/components/gov-phase13";
+import { GovPhase12, phase12Slugs } from "@/components/gov-phase12";
+import { GovPhase11, phase11Slugs } from "@/components/gov-phase11";
+import { useParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { GovHospitalCapacity } from "@/components/gov-hospital-capacity";
+import { GovHospitals } from "@/components/gov-hospitals";
+import { GovHospitalDetails } from "@/components/gov-hospital-details";
+import { GovHospitalApprovals } from "@/components/gov-hospital-approvals";
+import { GovHospitalRegistration } from "@/components/gov-hospital-registration";
+import { GovHospitalAdd } from "@/components/gov-hospital-add";
+import {
+  Bar,
+  Btn,
+  Callout,
+  Card,
+  DataTable,
+  Field,
+  Icon,
+  PageHead,
+  Select,
+  Stat,
+  Status,
+  Toggle,
+} from "@/components/ui";
+
+import {
+  BarChart,
+  Donut,
+  LineChart,
+} from "@/components/charts";
+
+import { GovMap } from "@/components/gov-map";
+
+import {
+  useGovPopup,
+  type PopupId,
+} from "@/components/gov-popups";
+
+import {
+  alertItems,
+  bySlug,
+  HOSPITALS,
+  ROLE_MATRIX,
+  type FormField,
+  type ScreenDef,
+} from "@/lib/gov";
+
+import { GovIncidents } from "@/components/gov-incidents";
+import { GovIncidentDetails } from "@/components/gov-incident-details";
+import { GovOperationsLive } from "@/components/gov-operations-live";
+import { GovFleetLive } from "@/components/gov-fleet-live";
+import { GovAmbulanceTracking } from "@/components/gov-ambulance-tracking";
 const SEV: Record<string, string> = { Critical: "red", High: "amber", Medium: "amber", Low: "green" };
 
 type FilterValues = Record<string, string>;
@@ -17,7 +64,7 @@ function Filters({ s, onApply }: { s: ScreenDef; onApply: (values: FilterValues)
   if (!s.filters) return null;
   return (
     <div className="card g-filter">
-      {s.filters.map((f) => f.o.length ? <Select key={f.l} label={f.l} options={f.o} value={draft[f.l] ?? f.o[0]} onChange={(e) => setDraft((v) => ({ ...v, [f.l]: e.target.value }))} /> : <Field key={f.l} label={f.l}><div className="input-wrap"><span className="lead"><Icon name="search" size={17} /></span><input className="input" value={draft[f.l] ?? ""} onChange={(e) => setDraft((v) => ({ ...v, [f.l]: e.target.value }))} placeholder={`${f.l}…`} /></div></Field>)}
+      {s.filters.map((f) => f.o.length ? <Select key={f.l} label={f.l} options={f.o} value={draft[f.l] ?? f.o[0]} onChange={(e) => setDraft((v) => ({ ...v, [f.l]: e.target.value }))} /> : <Field key={f.l} label={f.l}><div className="input-wrap"><span className="lead"><Icon name="search" size={17} /></span><input className="input" value={draft[f.l] ?? ""} onChange={(e) => setDraft((v) => ({ ...v, [f.l]: e.target.value }))} placeholder={`${f.l}ΓÇª`} /></div></Field>)}
       <div className="g-fbtn"><Btn variant="danger" icon="filter" onClick={() => onApply(draft)}>Apply Filters</Btn><Btn variant="outline" icon="refresh" onClick={() => { setDraft({}); onApply({}); }}>Reset</Btn></div>
     </div>
   );
@@ -25,7 +72,7 @@ function Filters({ s, onApply }: { s: ScreenDef; onApply: (values: FilterValues)
 
 function cell(v: string | number, col: number, s: ScreenDef) {
   const t = s.table!;
-  if (v === "view") return <span className="g-act"><Link href={t.link ?? "#"} aria-label="View details" title="View"><Icon name="eye" size={17} /></Link><button aria-label="More actions" title="More">⋮</button></span>;
+  if (v === "view") return <span className="g-act"><Link href={t.link ?? "#"} aria-label="View details" title="View"><Icon name="eye" size={17} /></Link><button aria-label="More actions" title="More">Γï«</button></span>;
   if (t.sev?.includes(col)) return <span className={`sev ${SEV[String(v)] ?? "amber"}`}>{v}</span>;
   if (t.status?.includes(col)) return <Status v={String(v)} />;
   return v;
@@ -111,7 +158,7 @@ function Analytics({ s }: { s: ScreenDef }) {
     <>
       <Stats s={s} />
       <div className="grid g2" style={{ gap: 16 }}>
-        <Card title="Emergency Calls – Last 8 Weeks" icon="analytics"><LineChart color="#0E7C45" data={[1380, 1450, 1520, 1610, 1580, 1690, 1760, 1846]} labels={["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8"]} /></Card>
+        <Card title="Emergency Calls ΓÇô Last 8 Weeks" icon="analytics"><LineChart color="#0E7C45" data={[1380, 1450, 1520, 1610, 1580, 1690, 1760, 1846]} labels={["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8"]} /></Card>
         <Card title="Incidents by Type" icon="emergency"><div className="row" style={{ alignItems: "center", gap: 18, flexWrap: "wrap" }}>
           <Donut size={140} stroke={24} segments={[{ v: 38, c: "#E5192D", l: "Medical" }, { v: 26, c: "#0E7C45", l: "Accident" }, { v: 16, c: "#F59E0B", l: "Cardiac" }, { v: 12, c: "#2563EB", l: "Maternal" }, { v: 8, c: "#7C4DDB", l: "Other" }]} center={{ big: "12.8K", small: "Calls" }} />
           <ul className="col small" style={{ gap: 6, listStyle: "none" }}>{[["Medical", 38, "#E5192D"], ["Accident", 26, "#0E7C45"], ["Cardiac", 16, "#F59E0B"], ["Maternal", 12, "#2563EB"], ["Other", 8, "#7C4DDB"]].map(([l, v, c]) => <li key={String(l)}><i className="dotc2" style={{ background: String(c) }} />{l} <b>{v}%</b></li>)}</ul></div></Card>
@@ -138,8 +185,8 @@ function Matrix() {
 function Preview() {
   const { show } = useGovPopup();
   return (
-    <Card title="Emergency Response Performance Report" icon="records" action={<span className="row" style={{ gap: 8 }}><Link href="/reports" className="btn btn-outline btn-sm">‹ Back</Link><Btn size="sm" variant="danger" icon="download" onClick={() => show("report-done")}>Export</Btn></span>}>
-      <p className="small muted">Period: 01 – 30 Nov 2026 · Region: Statewide · Generated by Govt. Admin</p>
+    <Card title="Emergency Response Performance Report" icon="records" action={<span className="row" style={{ gap: 8 }}><Link href="/reports" className="btn btn-outline btn-sm">ΓÇ╣ Back</Link><Btn size="sm" variant="danger" icon="download" onClick={() => show("report-done")}>Export</Btn></span>}>
+      <p className="small muted">Period: 01 ΓÇô 30 Nov 2026 ┬╖ Region: Statewide ┬╖ Generated by Govt. Admin</p>
       <div className="g-stats mt">{[["emergency", "12,846", "Total Calls", "red"], ["ambulance", "11,327", "Dispatches", "teal"], ["success", "4.8 min", "Avg Response", "green"], ["hospital", "10,985", "Transfers", "blue"]].map(([i, v, l, t]) => <Stat key={l} icon={i} value={v} label={l} tone={t as "red"} />)}</div>
       <div className="mt"><LineChart color="#0E7C45" data={[320, 340, 310, 360, 380, 350, 410, 390, 420]} labels={["1", "4", "7", "10", "13", "16", "19", "22", "25"]} /></div>
     </Card>
@@ -157,15 +204,136 @@ function MapView2({ s, filters, onApply }: { s: ScreenDef; filters: FilterValues
 
 function ScreenContent({ s }: { s: ScreenDef }) {
   const [filters, setFilters] = useState<FilterValues>({});
+  if (phase14Slugs.includes(s.slug)) return <><PageHead title={s.title} sub={s.sub} icon={s.icon}/><GovPhase14 s={s}/></>;
+  if (phase13Slugs.includes(s.slug)) return <><PageHead title={s.title} sub={s.sub} icon={s.icon}/><GovPhase13 s={s}/></>;
+  if (phase12Slugs.includes(s.slug)) return <><PageHead title={s.title} sub={s.sub} icon={s.icon}/><Suspense fallback={<div>Loading...</div>}><GovPhase12 s={s}/></Suspense></>;
+  if (phase11Slugs.includes(s.slug)) return <><PageHead title={s.title} sub={s.sub} icon={s.icon}/><Suspense fallback={<div>Loading...</div>}><GovPhase11 s={s}/></Suspense></>;
   return (
     <>
-      <PageHead title={s.title} sub={s.sub} icon={s.icon} actions={s.actions && <>{s.actions.map((a, i) => <Btn key={a} size="sm" variant={i === 0 ? "danger" : "outline"}>{a}</Btn>)}</>} />
-      {s.kind === "list" && <><Stats s={s} /><Filters s={s} onApply={setFilters} /><div className="mt0"><Table s={s} filters={filters} /></div></>}
-      {s.kind === "form" && <FormView s={s} />}
-      {s.kind === "detail" && <DetailView s={s} />}
+    <PageHead
+  title={s.title}
+  sub={s.sub}
+  icon={s.icon}
+  actions={
+    s.slug === "ambulance-tracking" ? (
+      <>
+        <Btn
+          href="/fleet-map"
+          size="sm"
+          variant="danger"
+        >
+          Back to Fleet
+        </Btn>
+
+        <Btn
+          size="sm"
+          variant="outline"
+          disabled
+          title="Driver contact number is unavailable"
+        >
+          Contact Driver
+        </Btn>
+      </>
+    ) : (
+      s.slug !== "hospital-registration" && s.slug !== "hospital-details" && s.actions && (
+        <>
+          {s.actions.map((a, i) => (
+            <Btn
+              key={a}
+              size="sm"
+              variant={i === 0 ? "danger" : "outline"}
+            >
+              {a}
+            </Btn>
+          ))}
+        </>
+      )
+    )
+  }
+/>
+     {s.slug === "incidents" && <GovIncidents />}
+
+{s.slug === "hospitals" && (
+  <GovHospitals />
+)}
+
+{s.slug === "hospital-approvals" && <GovHospitalApprovals />}
+{s.kind === "list" &&
+  s.slug !== "hospital-approvals" &&
+  s.slug !== "incidents" &&
+  s.slug !== "hospitals" && (
+    <>
+      <Stats s={s} />
+      <Filters s={s} onApply={setFilters} />
+      <div className="mt0">
+        <Table s={s} filters={filters} />
+      </div>
+    </>
+)}
+      {s.slug === "hospitals-add" && (
+  <GovHospitalAdd />
+)}
+
+{s.kind === "form" &&
+  s.slug !== "hospitals-add" && (
+    <FormView s={s} />
+  )}
+      {s.slug === "incident-details" && (
+  <Suspense fallback={<div>Loading incident...</div>}>
+    <GovIncidentDetails />
+  </Suspense>
+)}
+
+{s.slug === "ambulance-tracking" && (
+  <Suspense fallback={<div>Loading ambulance...</div>}>
+    <GovAmbulanceTracking />
+  </Suspense>
+)}
+
+{s.slug === "hospital-details" && (
+  <Suspense fallback={<div>Loading hospital...</div>}>
+    <GovHospitalDetails />
+  </Suspense>
+)}
+
+{s.slug === "hospital-registration" && <Suspense fallback={<div>Loading application...</div>}><GovHospitalRegistration /></Suspense>}
+{s.kind === "detail" &&
+  s.slug !== "hospital-registration" &&
+  s.slug !== "incident-details" &&
+  s.slug !== "ambulance-tracking" &&
+  s.slug !== "hospital-details" && (
+    <DetailView s={s} />
+  )}
       {s.kind === "analytics" && <><Filters s={s} onApply={setFilters} /><div className="mt0"><Analytics s={s} /></div></>}
-      {s.kind === "map" && <MapView2 s={s} filters={filters} onApply={setFilters} />}
-      {s.kind === "capacity" && <><Filters s={s} onApply={setFilters} /><div className="mt0"><Capacity s={s} /></div></>}
+  {s.slug === "live-operations" && (
+  <GovOperationsLive />
+)}
+
+{s.slug === "fleet-map" && (
+  <GovFleetLive />
+)}
+{s.kind === "map" &&
+  s.slug !== "live-operations" &&
+  s.slug !== "fleet-map" && (
+    <MapView2
+      s={s}
+      filters={filters}
+      onApply={setFilters}
+    />
+  )}
+      {s.slug === "hospital-capacity" && (
+  <GovHospitalCapacity />
+)}
+
+{s.kind === "capacity" &&
+  s.slug !== "hospital-capacity" && (
+    <>
+      <Filters s={s} onApply={setFilters} />
+      <div className="mt0">
+        <Capacity s={s} />
+      </div>
+    </>
+)}
       {s.kind === "matrix" && <Matrix />}
       {s.kind === "preview" && <Preview />}
       {s.kind === "alerts" && <AlertsView s={s} />}
