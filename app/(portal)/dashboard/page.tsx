@@ -38,7 +38,7 @@ export default function Dashboard() {
       } catch (error) { if (!controller.signal.aborted) setNotificationError(error instanceof Error ? error.message : "Unable to load alerts."); }
     }
     void load();
-    const timer = window.setInterval(load, 15000);
+    const timer = window.setInterval(load, 5000);
     return () => { controller.abort(); window.clearInterval(timer); };
   }, []);
 

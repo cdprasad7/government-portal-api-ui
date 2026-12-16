@@ -1,5 +1,5 @@
 /** Fetch from the backend without leaking native timeout exceptions to Next.js. */
-export async function backendFetch(url: URL, init: RequestInit, timeoutMs = 10000): Promise<Response> {
+export async function backendFetch(url: URL, init: RequestInit, timeoutMs = 30000): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(new Error("Backend request timed out")), timeoutMs);
   try {
