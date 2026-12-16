@@ -1,13 +1,61 @@
 "use client";
-import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useState } from "react";
-import { Bar, Btn, Callout, Card, DataTable, Field, Icon, PageHead, Select, Stat, Status, Toggle } from "@/components/ui";
-import { BarChart, Donut, LineChart } from "@/components/charts";
-import { GovMap } from "@/components/gov-map";
-import { useGovPopup, type PopupId } from "@/components/gov-popups";
-import { alertItems, bySlug, HOSPITALS, ROLE_MATRIX, type FormField, type ScreenDef } from "@/lib/gov";
 
+import Link from "next/link";
+import { GovPhase14, phase14Slugs } from "@/components/gov-phase14";
+import { GovPhase13, phase13Slugs } from "@/components/gov-phase13";
+import { GovPhase12, phase12Slugs } from "@/components/gov-phase12";
+import { GovPhase11, phase11Slugs } from "@/components/gov-phase11";
+import { useParams } from "next/navigation";
+import { Suspense, useState } from "react";
+import { GovHospitalCapacity } from "@/components/gov-hospital-capacity";
+import { GovHospitals } from "@/components/gov-hospitals";
+import { GovHospitalDetails } from "@/components/gov-hospital-details";
+import { GovHospitalApprovals } from "@/components/gov-hospital-approvals";
+import { GovIncidentCreate } from "@/components/gov-incident-create";
+import { GovHospitalRegistration } from "@/components/gov-hospital-registration";
+import { GovHospitalAdd } from "@/components/gov-hospital-add";
+import {
+  Bar,
+  Btn,
+  Callout,
+  Card,
+  DataTable,
+  Field,
+  Icon,
+  PageHead,
+  Select,
+  Stat,
+  Status,
+  Toggle,
+} from "@/components/ui";
+
+import {
+  BarChart,
+  Donut,
+  LineChart,
+} from "@/components/charts";
+
+import { GovMap } from "@/components/gov-map";
+
+import {
+  useGovPopup,
+  type PopupId,
+} from "@/components/gov-popups";
+
+import {
+  alertItems,
+  bySlug,
+  HOSPITALS,
+  ROLE_MATRIX,
+  type FormField,
+  type ScreenDef,
+} from "@/lib/gov";
+
+import { GovIncidents } from "@/components/gov-incidents";
+import { GovIncidentDetails } from "@/components/gov-incident-details";
+import { GovOperationsLive } from "@/components/gov-operations-live";
+import { GovFleetLive } from "@/components/gov-fleet-live";
+import { GovAmbulanceTracking } from "@/components/gov-ambulance-tracking";
 const SEV: Record<string, string> = { Critical: "red", High: "amber", Medium: "amber", Low: "green" };
 
 type FilterValues = Record<string, string>;
@@ -17,7 +65,7 @@ function Filters({ s, onApply }: { s: ScreenDef; onApply: (values: FilterValues)
   if (!s.filters) return null;
   return (
     <div className="card g-filter">
-      {s.filters.map((f) => f.o.length ? <Select key={f.l} label={f.l} options={f.o} value={draft[f.l] ?? f.o[0]} onChange={(e) => setDraft((v) => ({ ...v, [f.l]: e.target.value }))} /> : <Field key={f.l} label={f.l}><div className="input-wrap"><span className="lead"><Icon name="search" size={17} /></span><input className="input" value={draft[f.l] ?? ""} onChange={(e) => setDraft((v) => ({ ...v, [f.l]: e.target.value }))} placeholder={`${f.l}…`} /></div></Field>)}
+      {s.filters.map((f) => f.o.length ? <Select key={f.l} label={f.l} options={f.o} value={draft[f.l] ?? f.o[0]} onChange={(e) => setDraft((v) => ({ ...v, [f.l]: e.target.value }))} /> : <Field key={f.l} label={f.l}><div className="input-wrap"><span className="lead"><Icon name="search" size={17} /></span><input className="input" value={draft[f.l] ?? ""} onChange={(e) => setDraft((v) => ({ ...v, [f.l]: e.target.value }))} placeholder={`${f.l}...`} /></div></Field>)}
       <div className="g-fbtn"><Btn variant="danger" icon="filter" onClick={() => onApply(draft)}>Apply Filters</Btn><Btn variant="outline" icon="refresh" onClick={() => { setDraft({}); onApply({}); }}>Reset</Btn></div>
     </div>
   );
@@ -157,15 +205,127 @@ function MapView2({ s, filters, onApply }: { s: ScreenDef; filters: FilterValues
 
 function ScreenContent({ s }: { s: ScreenDef }) {
   const [filters, setFilters] = useState<FilterValues>({});
+  if (s.slug === "create-incident") return <><PageHead title={s.title} sub="Create an incident for control-room follow-up." icon={s.icon}/><GovIncidentCreate /></>;
+  if (phase14Slugs.includes(s.slug)) return <><PageHead title={s.title} sub={s.sub} icon={s.icon}/><GovPhase14 s={s}/></>;
+  if (phase13Slugs.includes(s.slug)) return <><PageHead title={s.title} sub={s.sub} icon={s.icon}/><GovPhase13 s={s}/></>;
+  if (phase12Slugs.includes(s.slug)) return <><PageHead title={s.title} sub={s.sub} icon={s.icon}/><Suspense fallback={<div>Loading...</div>}><GovPhase12 s={s}/></Suspense></>;
+  if (phase11Slugs.includes(s.slug)) return <><PageHead title={s.title} sub={s.sub} icon={s.icon}/><Suspense fallback={<div>Loading...</div>}><GovPhase11 s={s}/></Suspense></>;
+  const connected = ["incidents", "hospitals", "hospital-approvals", "hospitals-add", "incident-details", "ambulance-tracking", "hospital-details", "hospital-registration", "live-operations", "fleet-map", "hospital-capacity"];
+  if (!connected.includes(s.slug)) return <><PageHead title={s.title} sub={s.sub} icon={s.icon} /><Callout tone="amber" icon="warning">This screen is not connected to live data yet. Records and changes are unavailable.</Callout></>;
   return (
     <>
-      <PageHead title={s.title} sub={s.sub} icon={s.icon} actions={s.actions && <>{s.actions.map((a, i) => <Btn key={a} size="sm" variant={i === 0 ? "danger" : "outline"}>{a}</Btn>)}</>} />
-      {s.kind === "list" && <><Stats s={s} /><Filters s={s} onApply={setFilters} /><div className="mt0"><Table s={s} filters={filters} /></div></>}
-      {s.kind === "form" && <FormView s={s} />}
-      {s.kind === "detail" && <DetailView s={s} />}
+    <PageHead
+  title={s.title}
+  sub={s.sub}
+  icon={s.icon}
+  actions={
+    s.slug === "ambulance-tracking" ? (
+      <>
+        <Btn
+          href="/fleet-map"
+          size="sm"
+          variant="danger"
+        >
+          Back to Fleet
+        </Btn>
+
+        <Btn
+          size="sm"
+          variant="outline"
+          disabled
+          title="Driver contact number is unavailable"
+        >
+          Contact Driver
+        </Btn>
+      </>
+    ) : (
+      null
+    )
+  }
+/>
+     {s.slug === "incidents" && <GovIncidents />}
+
+{s.slug === "hospitals" && (
+  <GovHospitals />
+)}
+
+{s.slug === "hospital-approvals" && <GovHospitalApprovals />}
+{s.kind === "list" &&
+  s.slug !== "hospital-approvals" &&
+  s.slug !== "incidents" &&
+  s.slug !== "hospitals" && (
+    <>
+      <Stats s={s} />
+      <Filters s={s} onApply={setFilters} />
+      <div className="mt0">
+        <Table s={s} filters={filters} />
+      </div>
+    </>
+)}
+      {s.slug === "hospitals-add" && (
+  <GovHospitalAdd />
+)}
+
+{s.kind === "form" &&
+  s.slug !== "hospitals-add" && (
+    <FormView s={s} />
+  )}
+      {s.slug === "incident-details" && (
+  <Suspense fallback={<div>Loading incident...</div>}>
+    <GovIncidentDetails />
+  </Suspense>
+)}
+
+{s.slug === "ambulance-tracking" && (
+  <Suspense fallback={<div>Loading ambulance...</div>}>
+    <GovAmbulanceTracking />
+  </Suspense>
+)}
+
+{s.slug === "hospital-details" && (
+  <Suspense fallback={<div>Loading hospital...</div>}>
+    <GovHospitalDetails />
+  </Suspense>
+)}
+
+{s.slug === "hospital-registration" && <Suspense fallback={<div>Loading application...</div>}><GovHospitalRegistration /></Suspense>}
+{s.kind === "detail" &&
+  s.slug !== "hospital-registration" &&
+  s.slug !== "incident-details" &&
+  s.slug !== "ambulance-tracking" &&
+  s.slug !== "hospital-details" && (
+    <DetailView s={s} />
+  )}
       {s.kind === "analytics" && <><Filters s={s} onApply={setFilters} /><div className="mt0"><Analytics s={s} /></div></>}
-      {s.kind === "map" && <MapView2 s={s} filters={filters} onApply={setFilters} />}
-      {s.kind === "capacity" && <><Filters s={s} onApply={setFilters} /><div className="mt0"><Capacity s={s} /></div></>}
+  {s.slug === "live-operations" && (
+  <GovOperationsLive />
+)}
+
+{s.slug === "fleet-map" && (
+  <GovFleetLive />
+)}
+{s.kind === "map" &&
+  s.slug !== "live-operations" &&
+  s.slug !== "fleet-map" && (
+    <MapView2
+      s={s}
+      filters={filters}
+      onApply={setFilters}
+    />
+  )}
+      {s.slug === "hospital-capacity" && (
+  <GovHospitalCapacity />
+)}
+
+{s.kind === "capacity" &&
+  s.slug !== "hospital-capacity" && (
+    <>
+      <Filters s={s} onApply={setFilters} />
+      <div className="mt0">
+        <Capacity s={s} />
+      </div>
+    </>
+)}
       {s.kind === "matrix" && <Matrix />}
       {s.kind === "preview" && <Preview />}
       {s.kind === "alerts" && <AlertsView s={s} />}

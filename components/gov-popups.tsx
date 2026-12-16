@@ -66,7 +66,23 @@ function PopupView({ id, show, close }: { id: PopupId; show: (p: PopupId) => voi
     case "report-done": body = (<><Hero icon="reports" c={GREEN} /><h2>Report Generated Successfully</h2><p className="sub">Your report has been generated successfully.</p><div className="acts"><Btn variant="danger" icon="download" onClick={() => go("/report-preview")}>Download Report</Btn><Btn variant="outline" onClick={close}>Close</Btn></div></>); break;
     case "staff-added": body = (<><Hero icon="care_team" c={GREEN} /><h2>Government Staff Added Successfully</h2><p className="sub">The government staff member has been added successfully.</p><div className="acts"><Btn variant="danger" onClick={() => go("/staff")}>Continue</Btn></div></>); break;
     case "profile-saved": body = (<><Hero icon="success" c={GREEN} /><h2>Profile and Settings Updated Successfully!</h2><p className="sub">Your profile and settings have been updated successfully.</p><div className="acts"><Btn variant="danger" onClick={close}>Continue</Btn></div></>); break;
-    case "logout": body = (<><Hero icon="logout" c={RED} /><h2>Logout Confirmation</h2><p className="sub">Are you sure you want to logout?</p><div className="acts"><Btn variant="outline" onClick={close}>Cancel</Btn><Btn variant="danger" icon="logout" onClick={() => go("/login")}>Logout</Btn></div></>); break;
+    case "logout": body = (<><Hero icon="logout" c={RED} /><h2>Logout Confirmation</h2><p className="sub">Are you sure you want to logout?</p><div className="acts"><Btn variant="outline" onClick={close}>Cancel</Btn><Btn variant="danger" icon="logout" onClick={async () => {
+  try {
+    const response = await fetch("/api/session/logout", {
+      method: "POST",
+      credentials: "same-origin",
+    });
+
+    if (!response.ok) {
+      window.alert("Logout failed. Please try again.");
+      return;
+    }
+
+    window.location.replace("/login");
+  } catch {
+    window.alert("Unable to connect to the server.");
+  }
+}}>Logout</Btn></div></>); break;
   }
   return (
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && close()}>

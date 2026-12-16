@@ -30,6 +30,6 @@ export function BackToLogin() {
 
 /** Password strength 0-4 plus rule checks */
 export function passwordRules(p: string) {
-  const rules: [string, boolean][] = [["At least 8 characters", p.length >= 8], ["One uppercase letter", /[A-Z]/.test(p)], ["One number", /\d/.test(p)], ["One special character", /[^A-Za-z0-9]/.test(p)]];
+  const rules: [string, boolean][] = [["At least 12 characters", p.length >= 12], ["One uppercase letter", /[A-Z]/.test(p)], ["One number", /\d/.test(p)], ["One special character", /[^A-Za-z0-9]/.test(p)]];
   return { rules, score: rules.filter((r) => r[1]).length };
 }

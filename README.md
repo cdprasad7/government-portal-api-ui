@@ -5,8 +5,12 @@ Government version of the AAMBU 108 portal. Built from the original `aambu-108-p
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000  (redirects to /login)
+npm run dev     # http://localhost:3002 (redirects to /login)
 ```
+
+To open the development site from another device on the same network, visit
+`http://<this-computer's-LAN-IP>:3002`. Keep the development server on a trusted
+network; use a production deployment for public access.
 
 ## What changed
 | File | Purpose |

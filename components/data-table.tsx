@@ -52,23 +52,20 @@ export function DataTable({ head, rows, title, compact, pageSize = 10 }: { head:
   const shown = compact ? idx : idx.slice((cur - 1) * size, cur * size);
 
   const fileBase = (title ?? (path.split("/").filter(Boolean).join("-") || "aambu-table")).replace(/[^\w-]+/g, "-").toLowerCase() + "-" + new Date().toISOString().slice(0, 10);
-  const exHead = cols.map((i) => head[i]);
-  const exBody = () => idx.map((i) => cols.map((c) => text[i][c] ?? ""));
+  const exHead = ["S. No.", ...cols.map((i) => head[i])];
+  const exBody = () => idx.map((i, serial) => [String(serial + 1), ...cols.map((c) => text[i][c] ?? "")]);
 
   const exportAs = async (kind: "csv" | "xlsx" | "pdf") => {
     setBusy(kind);
     try {
       const body = exBody();
       if (kind === "csv") {
-        const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+        const esc = (v: string) => `"${(/^[\s]*[=+@\-]/.test(v) ? "'" + v : v).replace(/"/g, '""')}"`;
         const csv = [exHead, ...body].map((r) => r.map(esc).join(",")).join("\r\n");
         download(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }), fileBase + ".csv");
       } else if (kind === "xlsx") {
-        const XLSX = await import("xlsx");
-        const ws = XLSX.utils.aoa_to_sheet([exHead, ...body]);
-        ws["!cols"] = exHead.map((h, c) => ({ wch: Math.min(40, Math.max(h.length, ...body.map((r) => r[c].length)) + 2) }));
-        const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Data");
-        XLSX.writeFile(wb, fileBase + ".xlsx");
+        const { downloadExcel } = await import("@/lib/excel-export");
+        downloadExcel([exHead, ...body], fileBase + ".xlsx", "Data");
       } else {
         const { jsPDF } = await import("jspdf");
         const autoTable = (await import("jspdf-autotable")).default;
@@ -97,9 +94,9 @@ export function DataTable({ head, rows, title, compact, pageSize = 10 }: { head:
           </div>
         </div>
       )}
-      <div className="tablewrap"><table><thead><tr>{head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
-        <tbody>{shown.length ? shown.map((i) => <tr key={i}>{rows[i].map((c, j) => <td key={j}>{c}</td>)}</tr>)
-          : <tr><td colSpan={head.length} className="dt-empty">{tr("No matching records")}</td></tr>}</tbody></table></div>
+      <div className="tablewrap"><table><thead><tr><th scope="col">S. No.</th>{head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
+        <tbody>{shown.length ? shown.map((i, serial) => <tr key={i}><td>{(compact ? 0 : (cur - 1) * size) + serial + 1}</td>{rows[i].map((c, j) => <td key={j}>{c}</td>)}</tr>)
+          : <tr><td colSpan={head.length + 1} className="dt-empty">{tr("No matching records")}</td></tr>}</tbody></table></div>
       {!compact && (
         <div className="dt-foot">
           <span>{tr("Showing")} {from}–{to} {tr("of")} {idx.length}{idx.length !== rows.length ? ` (${rows.length})` : ""}</span>
