@@ -8,7 +8,7 @@ export type AuthStep = 1 | 2 | 3;
 /** Shared card for forgot-password, verification and reset screens. */
 export function AuthCard({ icon, tone = "teal", title, lead, step, children }: { icon: string; tone?: "teal" | "red" | "green" | "blue"; title: string; lead: ReactNode; step?: AuthStep; children: ReactNode }) {
   return (
-    <div className="auth-card flow-card">
+    <div className="auth-card">
       {step && (
         <ol className="flow-steps" aria-label="Progress">
           {["Verify account", "Check email", "New password"].map((l, i) => (
@@ -16,7 +16,7 @@ export function AuthCard({ icon, tone = "teal", title, lead, step, children }: {
           ))}
         </ol>
       )}
-      <div className={`flow-ico t-${tone}`} aria-hidden><Icon name={icon} size={26} /></div>
+      <div className={`flow-ico tone-${tone}`} aria-hidden><Icon name={icon} size={26} /></div>
       <h1>{title}</h1>
       <p className="lead">{lead}</p>
       {children}
@@ -30,6 +30,6 @@ export function BackToLogin() {
 
 /** Password strength 0-4 plus rule checks */
 export function passwordRules(p: string) {
-  const rules: [string, boolean][] = [["At least 8 characters", p.length >= 8], ["One uppercase letter", /[A-Z]/.test(p)], ["One number", /\d/.test(p)], ["One special character", /[^A-Za-z0-9]/.test(p)]];
+  const rules: [string, boolean][] = [["At least 12 characters", p.length >= 12], ["One uppercase letter", /[A-Z]/.test(p)], ["One number", /\d/.test(p)], ["One special character", /[^A-Za-z0-9]/.test(p)]];
   return { rules, score: rules.filter((r) => r[1]).length };
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Logo108 } from "./logo108";
+import { BRAND } from "@/lib/brand";
+import { PageArt } from "./art";
 import type { CSSProperties, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 /* ---------- icons & logo ---------- */
@@ -9,11 +10,11 @@ export function Icon({ name, size = 20, color, className }: { name: string; size
   return <span aria-hidden className={className} style={style} />;
 }
 
-export function Logo({ sub = "108 Emergency Portal", light }: { sub?: string; light?: boolean }) {
+export function Logo({ sub = "Government Portal", href = "/dashboard" }: { sub?: string; href?: string }) {
   return (
-    <Link href="/dashboard" className="brand brand-108" aria-label="AAMBU 108 home">
-      <img className="logo-mark" src="/logo.png" alt="" width={40} height={40} />
-      <span className="logo-full"><Logo108 light={light} width={118} /><small>{sub}</small></span><img className="logo-mini" src="/logo.png" alt="" width={40} height={40} />
+    <Link href={href} className="brand" aria-label={`${BRAND.name} home`}>
+      <img className="mark" src={BRAND.logo} alt="" width={40} height={40} />
+      <span className="bt"><b>{BRAND.name}</b><small>{sub}</small></span>
     </Link>
   );
 }
@@ -36,9 +37,10 @@ export function PageHead({ title, sub, icon, actions, crumbs, tone = "var(--teal
     <>
       {crumbs && <nav className="crumbs" aria-label="Breadcrumb">{crumbs.map(([l, h], i) => <span key={l}>{h ? <Link href={h}>{l}</Link> : l}{i < crumbs.length - 1 && " / "}</span>)}</nav>}
       <header className="ph">
-        {icon && <div className="ico" style={{ color: tone }}><Icon name={icon} size={22} /></div>}
-        <div><h1>{title}</h1>{sub && <p>{sub}</p>}</div>
+        {icon && <div className="ico" style={{ ["--tone" as string]: tone }}><Icon name={icon} size={24} /></div>}
+        <div className="ph-t"><h1>{title}</h1>{sub && <p>{sub}</p>}</div>
         {actions && <div className="actions">{actions}</div>}
+        <PageArt icon={icon ?? "hospital"} className="ph-art" />
       </header>
     </>
   );
@@ -54,7 +56,7 @@ export function Card({ title, icon, action, children, className = "", style }: {
 export function Stat({ icon, value, label, delta, tone = "teal" }: { icon: string; value: ReactNode; label: string; delta?: string; tone?: "teal" | "red" | "green" | "amber" | "blue" | "purple" }) {
   return (
     <div className={`stat tone-${tone}`}>
-      <div className="si"><Icon name={icon} size={22} /></div>
+      <div className="si"><Icon name={icon} size={24} /></div>
       <div><div className="v">{value}</div><div className="l">{label}</div>{delta && <div className="d">{delta}</div>}</div>
     </div>
   );
@@ -70,7 +72,7 @@ export function Avatar({ name, size }: { name: string; size?: "lg" }) {
 /* ---------- badges ---------- */
 type Tone = "red" | "green" | "amber" | "blue" | "teal" | "gray" | "purple";
 export function Badge({ tone = "gray", children }: { tone?: Tone; children: ReactNode }) { return <span className={`badge b-${tone}`}>{children}</span>; }
-const TONES: Record<string, Tone> = { "At Scene": "amber", Transporting: "green", "Hospital Handover": "teal", Available: "green", "On Duty": "blue", "Off Duty": "gray", Maintenance: "gray", "Pending Verification": "amber", "Under Review": "blue", Approved: "green", Rejected: "red", Success: "green", Failed: "red", Present: "green", Absent: "red", Late: "amber", Inactive: "gray", Pending: "amber", Active: "green", "At Hospital": "blue", "On Trip": "blue", Verified: "green", Critical: "red", High: "red", "High Priority": "red", Emergency: "red", Medium: "amber", Low: "green", Stable: "green", New: "red", Incoming: "red", "In Progress": "amber", "In Transit": "blue", "En Route": "blue", Arriving: "amber", "Arriving Soon": "amber", Accepted: "green", Completed: "green", Admitted: "blue", Delayed: "red", Cancelled: "gray", Closed: "gray", Away: "amber", Missed: "red", Scheduled: "blue", Joining: "green", Open: "blue", Resolved: "green", Discharged: "green", "Under Observation": "amber", "In Treatment": "blue", Trusted: "green", Reserved: "amber", Occupied: "red", Activated: "green" };
+const TONES: Record<string, Tone> = { Requested: "red", Searching: "red", Escalated: "red", Dispatched: "blue", "Arrived At Patient": "amber", "Picked Up": "teal", Submitted: "amber", Query: "blue", Offline: "gray", Pass: "green", Fail: "red", Ok: "green", Denied: "red", "At Scene": "amber", Transporting: "green", "Hospital Handover": "teal", Available: "green", "On Duty": "blue", "Off Duty": "gray", Maintenance: "gray", "Pending Verification": "amber", "Under Review": "blue", Approved: "green", Rejected: "red", Success: "green", Failed: "red", Present: "green", Absent: "red", Late: "amber", Inactive: "gray", Pending: "amber", Active: "green", "At Hospital": "blue", "On Trip": "blue", Verified: "green", Critical: "red", High: "red", "High Priority": "red", Emergency: "red", Medium: "amber", Low: "green", Stable: "green", New: "red", Incoming: "red", "In Progress": "amber", "In Transit": "blue", "En Route": "blue", Arriving: "amber", "Arriving Soon": "amber", Accepted: "green", Completed: "green", Admitted: "blue", Delayed: "red", Cancelled: "gray", Closed: "gray", Away: "amber", Missed: "red", Scheduled: "blue", Joining: "green", Open: "blue", Resolved: "green", Discharged: "green", "Under Observation": "amber", "In Treatment": "blue", Trusted: "green", Reserved: "amber", Occupied: "red", Activated: "green" };
 export function Status({ v }: { v: string }) { return <Badge tone={TONES[v] ?? "gray"}>{v}</Badge>; }
 export function Ward({ code }: { code: string }) {
   const c: Record<string, string> = { ER: "#E11D48", ICU: "#0284C7", HDU: "#7C3AED", GW: "#16A34A", OT: "#F59E0B", ISO: "#64748B" };
@@ -97,7 +99,7 @@ export function TextArea({ label, req, ...p }: { label: string; req?: boolean } 
 }
 export function Check({ children, ...p }: { children: ReactNode } & InputHTMLAttributes<HTMLInputElement>) { return <label className="check"><input type="checkbox" {...p} />{children}</label>; }
 export function Toggle({ label, ...p }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
-  return <label className="row between" style={{ fontSize: 14, padding: "6px 0" }}><span>{label}</span><span className="toggle"><input type="checkbox" role="switch" {...p} /><span /></span></label>;
+  return <label className="row between" style={{ fontSize: "var(--fs-md)", padding: "6px 0" }}><span>{label}</span><span className="toggle"><input type="checkbox" role="switch" {...p} /><span /></span></label>;
 }
 export function SearchBar({ placeholder = "Search…", ...p }: { placeholder?: string } & InputHTMLAttributes<HTMLInputElement>) {
   return <div className="searchbar"><span className="lead"><Icon name="search" size={17} /></span><input className="input" type="search" aria-label={placeholder} placeholder={placeholder} {...p} /></div>;
@@ -107,14 +109,14 @@ export function SearchBar({ placeholder = "Search…", ...p }: { placeholder?: s
 export { DataTable } from "./data-table";
 export function Bar({ pct, color }: { pct: number; color?: string }) {
   const c = color ?? (pct >= 85 ? "var(--emergency)" : pct >= 70 ? "var(--warning)" : "var(--success)");
-  return <div className="row" style={{ gap: 8 }}><div className="bar" style={{ flex: 1 }} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${pct}%`, background: c }} /></div><b style={{ fontSize: 12, minWidth: 32 }}>{pct}%</b></div>;
+  return <div className="row" style={{ gap: 8 }}><div className="bar" style={{ flex: 1 }} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${pct}%`, background: c }} /></div><b style={{ fontSize: "var(--fs-xs)", minWidth: 32 }}>{pct}%</b></div>;
 }
 export type Step = { label: string; time?: string; state: "done" | "now" | "todo" };
 export function Steps({ items, teal }: { items: Step[]; teal?: boolean }) {
   return <ol className={`steps${teal ? " teal" : ""}`} style={{ listStyle: "none" }}>{items.map((s, i) => <li key={s.label} className={`st ${s.state}`} aria-current={s.state === "now" ? "step" : undefined}><span className="dotc">{s.state === "done" ? "✓" : i + 1}</span>{s.label}{s.time && <span className="t">{s.time}</span>}</li>)}</ol>;
 }
 export function Checklist({ items, done = true }: { items: string[]; done?: boolean }) {
-  return <ul className="checklist">{items.map((t) => <li key={t}><span className="tick" style={done ? undefined : { background: "#CBD5E1" }}>✓</span>{t}</li>)}</ul>;
+  return <ul className="checklist">{items.map((t) => <li key={t}><span className="tick" style={done ? undefined : { background: "var(--border-2)" }}>✓</span>{t}</li>)}</ul>;
 }
 export function Timeline({ items }: { items: [string, string][] }) {
   return <ul className="timeline">{items.map(([t, d]) => <li key={t + d}><time>{t}</time>{d}</li>)}</ul>;

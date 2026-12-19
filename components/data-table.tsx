@@ -1,6 +1,7 @@
 "use client";
 import { isValidElement, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { PageArt } from "./art";
 import { useLang } from "./i18n";
 
 /* Plain text of a cell (used for search + export). Understands the Status / Ward / Bar helpers. */
@@ -73,10 +74,10 @@ export function DataTable({ head, rows, title, compact, pageSize = 10 }: { head:
         const { jsPDF } = await import("jspdf");
         const autoTable = (await import("jspdf-autotable")).default;
         const doc = new jsPDF({ orientation: exHead.length > 5 ? "landscape" : "portrait", unit: "pt", format: "a4" });
-        doc.setFontSize(14); doc.setTextColor(10, 58, 142); doc.text("AAMBU 108 Emergency Portal", 40, 36);
+        doc.setFontSize(14); doc.setTextColor(1, 126, 126); doc.text("AAMBU Government Portal", 40, 36);
         doc.setFontSize(10); doc.setTextColor(90, 110, 120);
         doc.text(`${(title ?? path.split("/").filter(Boolean).join(" / ")) || "Table"}  ·  ${new Date().toLocaleString("en-IN")}`, 40, 52);
-        autoTable(doc, { head: [exHead], body, startY: 66, styles: { fontSize: 8, cellPadding: 4 }, headStyles: { fillColor: [10, 58, 142] }, alternateRowStyles: { fillColor: [243, 248, 250] }, margin: { left: 40, right: 40 },
+        autoTable(doc, { head: [exHead], body, startY: 66, styles: { fontSize: 8, cellPadding: 4 }, headStyles: { fillColor: [1, 126, 126] }, alternateRowStyles: { fillColor: [241, 247, 246] }, margin: { left: 40, right: 40 },
           didDrawPage: () => { doc.setFontSize(8); doc.text("aambu.in", 40, doc.internal.pageSize.getHeight() - 16); } });
         doc.save(fileBase + ".pdf");
       }
@@ -99,7 +100,7 @@ export function DataTable({ head, rows, title, compact, pageSize = 10 }: { head:
       )}
       <div className="tablewrap"><table><thead><tr>{head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
         <tbody>{shown.length ? shown.map((i) => <tr key={i}>{rows[i].map((c, j) => <td key={j}>{c}</td>)}</tr>)
-          : <tr><td colSpan={head.length} className="dt-empty">{tr("No matching records")}</td></tr>}</tbody></table></div>
+          : <tr><td colSpan={head.length} className="dt-empty"><PageArt icon="records" />{tr("No matching records")}</td></tr>}</tbody></table></div>
       {!compact && (
         <div className="dt-foot">
           <span>{tr("Showing")} {from}–{to} {tr("of")} {idx.length}{idx.length !== rows.length ? ` (${rows.length})` : ""}</span>

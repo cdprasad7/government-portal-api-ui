@@ -1,27 +1,46 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Icon } from "./ui";
+import { Icon, Logo } from "./ui";
 import { LanguageSelect } from "./i18n";
-import { useGovPopup } from "./gov-popups";
-import { GOV_NAV, alertItems, SCREENS } from "@/lib/gov";
+import { useTheme } from "./theme";
+import { useDialog } from "./gov-popups";
+import { useSession } from "./gov-session";
+import { AttentionList } from "./attention-list";
+import { ADMIN_ONLY, GOV_NAV, PAGES } from "@/lib/gov";
+import { cookie, label } from "@/lib/gov-data";
 import { BRAND } from "@/lib/brand";
 
 export function GovShell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const { show } = useGovPopup();
+  const router = useRouter();
+  const dialog = useDialog();
+  const { me, isAdmin, alerts } = useSession();
+  const name = me ? me.full_name || me.username : "Loading…";
+  const role = me ? label(me.role) : "";
+  const total = alerts?.length ?? 0;
+  const pages = (n: (typeof GOV_NAV)[number]) => n.children?.filter((c) => isAdmin || !ADMIN_ONLY.includes(c.href));
+  const logout = () => dialog({
+    icon: "logout", tone: "red", title: "Log out?", text: "You will need your username and password to sign in again.", cancel: "Cancel", confirm: "Log out",
+    run: async () => {
+      const r = await fetch("/api/session/logout", { method: "POST", headers: { "x-csrf-token": cookie("aambu-gov-csrf") } });
+      if (!r.ok) throw new Error("Could not log out. Please try again.");
+      window.location.assign("/login");
+    },
+  });
+  const { theme, setTheme } = useTheme();
   const [menu, setMenu] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [openG, setOpenG] = useState<string | null>(null);
   const [flyout, setFlyout] = useState<{ label: string; top: number } | null>(null);
   const [prof, setProf] = useState(false);
   const [bell, setBell] = useState(false);
-  const pr = useRef<HTMLDivElement>(null);
+  const pr = useRef<HTMLElement>(null);
   const flyoutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isOn = (h?: string) => !!h && (path === h || path.startsWith(h + "/"));
-  const related = (h: string) => (h === "/incidents" && path === "/incident-details") || (h === "/hospitals" && ["/hospital-details", "/hospital-registration"].includes(path)) || (h === "/ambulances" && path === "/ambulance-registration") || (h === "/driver-overview" && path === "/driver-details") || (h === "/fleet-map" && path === "/ambulance-tracking") || (h === "/reports" && path === "/report-preview");
+  const related = (h: string) => (h === "/incidents" && path === "/incident-details") || (h === "/hospitals" && path === "/hospital-details") || (h === "/hospital-approvals" && path === "/hospital-registration") || (h === "/ambulances" && path === "/ambulance-tracking") || (h === "/ambulance-approvals" && path === "/ambulance-registration") || (h === "/driver-approvals" && path === "/driver-registration") || (h === "/driver-overview" && path === "/driver-details") || (h === "/reports" && path === "/report-preview");
   const on = (h?: string) => isOn(h) || (!!h && related(h));
   const cancelFlyoutClose = () => { if (flyoutTimer.current) clearTimeout(flyoutTimer.current); };
   const closeFlyoutSoon = () => { cancelFlyoutClose(); flyoutTimer.current = setTimeout(() => setFlyout(null), 140); };
@@ -52,85 +71,92 @@ export function GovShell({ children }: { children: ReactNode }) {
     document.addEventListener("mousedown", d); return () => document.removeEventListener("mousedown", d);
   }, []);
   useEffect(() => {
-    const close = (e: KeyboardEvent) => { if (e.key === "Escape") setFlyout(null); };
+    const close = (e: KeyboardEvent) => { if (e.key === "Escape") { setFlyout(null); setProf(false); setBell(false); } };
     document.addEventListener("keydown", close);
     return () => { document.removeEventListener("keydown", close); cancelFlyoutClose(); };
   }, []);
-  const cur = SCREENS.find((s) => s.slug === path.replace(/^\//, ""));
+  const cur = PAGES[path.slice(1)]?.[0];
   const grp = GOV_NAV.find((n) => n.children?.some((c) => on(c.href)));
 
+  const initials = name.replace(/[^A-Za-z ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+
   return (
-    <div className={`gshell${collapsed ? " collapsed" : ""}`}>
+    <div className={`shell${collapsed ? " collapsed" : ""}`}>
       <a href="#content" className="sr" style={{ position: "absolute" }}>Skip to content</a>
-      <div className={`g-scrim${menu ? " open" : ""}`} onClick={() => setMenu(false)} aria-hidden />
-      <aside className={`g-side${menu ? " open" : ""}`}>
-        <div className="g-gov">
-          <Link href="/dashboard" aria-label="AAMBU Government Portal"><img src={BRAND.logo} alt="" width={40} height={40} /><span className="g-gov-copy"><b>{BRAND.name}</b><small>Government Portal</small></span></Link>
-        </div>
-        <nav className="g-nav" aria-label="Main">
+      <div className={`scrim${menu ? " open" : ""}`} onClick={() => setMenu(false)} aria-hidden />
+      <aside className={`sidebar${menu ? " open" : ""}`}>
+        <div className="sb-brand"><Logo /></div>
+        <nav className="sb-scroll" aria-label="Main">
           {GOV_NAV.map((n) => {
+            const color = { ["--nc" as string]: n.color };
             if (!n.children) return (
-              <Link key={n.label} href={n.href!} title={n.label} className={`gn${on(n.href) ? " active" : ""}`} aria-current={on(n.href) ? "page" : undefined}><span className="gn-icon"><Icon name={n.icon} size={17} /></span><span>{n.label}</span></Link>
+              <Link key={n.label} href={n.href!} title={n.label} style={color} className={`nav${on(n.href) ? " active" : ""}`} aria-current={on(n.href) ? "page" : undefined}><span className="ni"><Icon name={n.icon} size={17} /></span><span className="nl">{n.label}</span></Link>
             );
-            const open = openG === n.label; const act = grp?.label === n.label;
+            const open = openG === n.label;
             return (
-              <div key={n.label} className={`gn-grp${open ? " open" : ""}`}>
-                <button className={`gn${act ? " active-grp" : ""}`} title={n.label} aria-expanded={collapsed ? flyout?.label === n.label : open} onMouseEnter={(e) => showFlyout(n.label, e.currentTarget)} onMouseLeave={closeFlyoutSoon} onFocus={(e) => showFlyout(n.label, e.currentTarget)} onClick={(e) => { if (collapsed && window.matchMedia("(min-width:1101px)").matches) { showFlyout(n.label, e.currentTarget); return; } setOpenG(open ? null : n.label); }}>
-                  <span className="gn-icon"><Icon name={n.icon} size={17} /></span><span>{n.label}</span>
+              <div key={n.label}>
+                <button type="button" className={`nav${grp?.label === n.label ? " in-group" : ""}`} style={color} title={n.label} aria-expanded={collapsed ? flyout?.label === n.label : open} onMouseEnter={(e) => showFlyout(n.label, e.currentTarget)} onMouseLeave={closeFlyoutSoon} onFocus={(e) => showFlyout(n.label, e.currentTarget)} onClick={(e) => { if (collapsed && window.matchMedia("(min-width:1101px)").matches) { showFlyout(n.label, e.currentTarget); return; } setOpenG(open ? null : n.label); }}>
+                  <span className="ni"><Icon name={n.icon} size={17} /></span><span className="nl">{n.label}</span>
                   <svg className="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 6 6 6-6 6" /></svg>
                 </button>
-                {open && <div className="gn-sub">{n.children.map((c) => <Link key={c.href} href={c.href} className={on(c.href) ? "on" : ""} aria-current={on(c.href) ? "page" : undefined}>{c.label}</Link>)}</div>}
+                {open && <div className="nav-sub">{pages(n)!.map((c) => <Link key={c.href} href={c.href} className={on(c.href) ? "on" : ""} aria-current={on(c.href) ? "page" : undefined}>{c.label}</Link>)}</div>}
               </div>
             );
           })}
         </nav>
-        <button className="gn g-logout" title="Logout" onClick={() => show("logout")}><span className="gn-icon"><Icon name="logout" size={17} /></span><span>Logout</span></button>
+        <div className="sb-foot">
+          <button type="button" className="nav logout" title="Logout" onClick={logout}><span className="ni"><Icon name="logout" size={17} /></span><span className="nl">Logout</span></button>
+          <div className="sb-hosp" title={name}><span className="av">{initials}</span><div><b>{name}</b><span>{role}</span></div></div>
+        </div>
       </aside>
       {flyout && collapsed && typeof document !== "undefined" && createPortal(
         <nav className="g-flyout" aria-label={`${flyout.label} pages`} style={{ top: flyout.top }} onMouseEnter={cancelFlyoutClose} onMouseLeave={closeFlyoutSoon}>
           <strong>{flyout.label}</strong>
-          {GOV_NAV.find((n) => n.label === flyout.label)?.children?.map((c) => <Link key={c.href} href={c.href} className={on(c.href) ? "on" : ""} aria-current={on(c.href) ? "page" : undefined} onClick={() => setFlyout(null)}>{c.label}</Link>)}
+          {pages(GOV_NAV.find((n) => n.label === flyout.label)!)?.map((c) => <Link key={c.href} href={c.href} className={on(c.href) ? "on" : ""} aria-current={on(c.href) ? "page" : undefined} onClick={() => setFlyout(null)}>{c.label}</Link>)}
         </nav>, document.body)}
 
-      <div className="g-main">
-        <header className="g-banner" ref={pr}>
-          <button className="g-burger" aria-label="Toggle sidebar" aria-expanded={menu || !collapsed} onClick={toggleMenu}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M4 7h16M4 12h10M4 17h16" /></svg></button>
-          <div className="g-header-search" role="search"><span className="lead"><Icon name="search" size={16} /></span><input type="search" aria-label="Search government portal" placeholder="Search incidents, ambulances, hospitals…" /></div>
-          <div className="g-banner-spacer" />
-          <div className="g-tools">
-            <span className="g-portal-pill"><Icon name="hospital" size={16} />{BRAND.bannerTitle}</span>
-            <LanguageSelect />
-            <div className="g-pop">
-              <button className="g-bell" aria-label="Notifications" aria-expanded={bell} onClick={() => { setBell(!bell); setProf(false); }}><Icon name="notifications" size={19} /><span>3</span></button>
-              {bell && <div className="g-menu g-notif" role="menu"><h3>Active Alerts <b>(3)</b></h3>{alertItems.slice(0, 4).map(([t, m, tm]) => <div key={m} className={`ga ${t}`}><Icon name="warning" size={16} /><span>{m}</span><time>{tm}</time></div>)}<Link href="/alerts" className="link">View All →</Link></div>}
-            </div>
-            <div className="g-pop">
-              <button className={`g-prof${prof ? " open" : ""}`} aria-label={`${BRAND.userName} account menu`} aria-haspopup="menu" aria-expanded={prof} onClick={() => { setProf(!prof); setBell(false); }}>
-                <span className="g-prof-avatar" aria-hidden="true">GA</span><span className="g-prof-copy"><b>{BRAND.userName}</b><small>{BRAND.userRole}</small></span>
-                <svg className="g-prof-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
-              </button>
-              {prof && <div className="g-menu g-profile-menu" role="menu" aria-label="Account">
-                <div className="g-profile-head"><span className="g-profile-avatar" aria-hidden="true">GA</span><span><b>{BRAND.userName}</b><small>{BRAND.userRole}</small></span></div>
-                <div className="g-profile-links">
-                  <Link href="/profile-settings" role="menuitem" onClick={() => setProf(false)}><Icon name="settings" size={17} /><span>Profile &amp; Settings</span></Link>
-                  <Link href="/audit-logs" role="menuitem" onClick={() => setProf(false)}><Icon name="records" size={17} /><span>Audit Logs</span></Link>
-                </div>
-                <button className="g-profile-logout" role="menuitem" onClick={() => { setProf(false); show("logout"); }}><Icon name="logout" size={17} /><span>Logout</span></button>
-              </div>}
-            </div>
-          </div>
-        </header>
-        <div className="g-util">
-          <nav className="g-crumbs" aria-label="Breadcrumb">
-            <Link href="/dashboard" aria-label="Dashboard"><Icon name="dashboard" size={15} /></Link>
-            {path === "/dashboard" && <><i>›</i><b>Dashboard</b></>}
-            {grp && <><i>›</i><span>{grp.label}</span></>}
-            {cur && <><i>›</i><b>{cur.title}</b></>}
-          </nav>
+      <header className="header" ref={pr}>
+        <button type="button" className="hbtn" aria-label="Toggle menu" aria-expanded={menu || !collapsed} onClick={toggleMenu}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M4 7h16M4 12h10M4 17h16" /></svg></button>
+        <form className="hsearch" role="search" onSubmit={(e) => { e.preventDefault(); const term = String(new FormData(e.currentTarget).get("q")).trim(); if (term) router.push(`/search?q=${encodeURIComponent(term)}`); }}><span className="lead"><Icon name="search" size={16} /></span><input type="search" name="q" aria-label="Search government portal" placeholder="Search incidents, ambulances, hospitals…" /></form>
+        <div className="spacer" />
+        <div className="pill hosp"><Icon name="security" size={16} /><span>{BRAND.bannerTitle}</span></div>
+        <div className="dd">
+          <button type="button" className={`hbtn${bell ? " on" : ""}`} aria-label={`Needs attention: ${total}`} aria-expanded={bell} onClick={() => { setBell(!bell); setProf(false); }}><Icon name="notifications" size={18} />{total > 0 && <i className="dot" style={{ fontStyle: "normal" }}>{total > 99 ? "99+" : total}</i>}</button>
+          {bell && <div className="dd-panel">
+            <div className="dd-head"><b>Needs Attention</b>{total > 0 && <span className="badge b-red">{total}</span>}</div>
+            <div className="g-bell" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setBell(false); }}>{alerts ? <AttentionList items={alerts.slice(0, 4)} /> : <p className="muted">Loading…</p>}</div>
+            <Link href="/alerts" className="dd-more" onClick={() => setBell(false)}>View all alerts →</Link>
+          </div>}
         </div>
-        <main id="content" className="g-content" tabIndex={-1}>{children}</main>
-        <footer className="g-foot"><span>Emergency helpline <b>108</b> · {BRAND.org}</span><span>© 2026 {BRAND.org}. All rights reserved.</span></footer>
-      </div>
+        <span className="hdiv" />
+        <LanguageSelect />
+        <div className="dd">
+          <button type="button" className={`usr${prof ? " on" : ""}`} aria-label={`${name} account menu`} aria-expanded={prof} onClick={() => { setProf(!prof); setBell(false); }}>
+            <span className="av">{initials}</span><div><b>{name}</b><span>{role}</span></div>
+            <svg className="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+          {prof && <div className="dd-panel" style={{ width: 270 }}>
+            <div className="dd-user"><span className="av">{initials}</span><div><b>{name}</b><span>{role}</span></div></div>
+            <ul>
+              <li><Link href="/profile-settings" className="dd-link" onClick={() => setProf(false)}><Icon name="settings" size={16} />Profile &amp; Settings</Link></li>
+              {isAdmin && <li><Link href="/audit-logs" className="dd-link" onClick={() => setProf(false)}><Icon name="records" size={16} />Audit Logs</Link></li>}
+            </ul>
+            <label className="g-theme">Appearance<select className="select" value={theme} onChange={(e) => setTheme(e.target.value as typeof theme)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+            <div className="dd-sep" />
+            <button type="button" className="dd-link danger" onClick={() => { setProf(false); logout(); }}><Icon name="logout" size={16} />Logout</button>
+          </div>}
+        </div>
+      </header>
+
+      <div className="stage"><main id="content" className="main" tabIndex={-1}>
+        <nav className="portal-crumbs" aria-label="Breadcrumb">
+          <Link href="/dashboard" aria-label="Dashboard"><Icon name="dashboard" size={15} /></Link>
+          {grp && <><span aria-hidden="true">›</span><span>{grp.label}</span></>}
+          <span aria-hidden="true">›</span><span aria-current="page">{cur ?? path.split("/").filter(Boolean).at(-1)?.replaceAll("-", " ")}</span>
+        </nav>
+        {children}
+      </main></div>
+      <footer className="footer"><div className="fbar"><span>Emergency helpline <a href="tel:108" style={{ color: "var(--emergency)", fontWeight: 800 }}>108</a></span><span>&copy; {new Date().getFullYear()} AAMBU Government Portal</span></div></footer>
     </div>
   );
 }

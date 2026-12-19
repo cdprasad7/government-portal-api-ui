@@ -1,31 +1,51 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Btn, Check, Icon, Input } from "@/components/ui";
+import { useEffect, useRef, useState } from "react";
+import { Btn, Callout, Check, Icon, Input } from "@/components/ui";
+
+const SAVED_USER = "aambu-gov-username";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [show, setShow] = useState(false);
   const [err, setErr] = useState("");
-  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+  const [busy, setBusy] = useState(false);
+  const [remember, setRemember] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+  /* Only the username is remembered, never the password. */
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(SAVED_USER);
+      const input = form.current?.elements.namedItem("username");
+      if (saved && input instanceof HTMLInputElement) { if (!input.value) input.value = saved; setRemember(true); }
+    } catch {}
+  }, []);
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    if (!String(f.get("username")).trim() || String(f.get("password")).length < 6) { setErr("Enter your username and a password of at least 6 characters."); return; }
-    router.push("/login-verification"); // TODO: replace with real authentication
+    const username = String(f.get("username")).trim(); const password = String(f.get("password"));
+    if (!username || !password) { setErr("Enter your username and password."); return; }
+    setBusy(true); setErr("");
+    try { if (remember) localStorage.setItem(SAVED_USER, username); else localStorage.removeItem(SAVED_USER); } catch {}
+    try {
+      const r = await fetch("/api/session/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username, password }) });
+      if (r.ok) { window.location.assign("/dashboard"); return; }
+      setErr((await r.json().catch(() => null))?.error ?? "Sign in failed. Please try again.");
+    } catch { setErr("Could not reach the portal. Check your connection and try again."); }
+    setBusy(false);
   };
   return (
-    <form className="auth-card gov-ref-login" onSubmit={submit} noValidate>
+    <form ref={form} className="auth-card" onSubmit={submit} noValidate>
       <h1>Government Staff Login</h1>
       <p className="lead">Sign in to your AAMBU government workspace</p>
-      <div className="col" style={{ gap: 16 }}>
-        <Input label="Username" name="username" type="text" icon="patient" placeholder="Username" autoComplete="username" />
-        <Input label="Password" name="password" type={show ? "text" : "password"} icon="password" placeholder="Password" autoComplete="current-password"
-          trail={<button type="button" className="iconbtn" aria-label={show ? "Hide password" : "Show password"} onClick={() => setShow(!show)}><Icon name="eye" size={18} /></button>} />
-        {err && <p role="alert" style={{ color: "var(--emergency)", fontSize: 13 }}>{err}</p>}
-        <div className="row between"><Check name="remember">Remember me</Check><Link href="/forgot-password" className="link">Forgot password?</Link></div>
-        <Btn variant="danger" block icon="logout" type="submit">Login to Portal</Btn>
+      <div className="col" style={{ gap: 18 }}>
+        {err && <Callout tone="red" icon="warning">{err}</Callout>}
+        <Input label="Username" name="username" type="text" icon="patient" placeholder="Enter your username" autoComplete="username" autoCapitalize="none" spellCheck={false} />
+        <Input label="Password" name="password" type={show ? "text" : "password"} icon="password" placeholder="Enter your password" autoComplete="current-password"
+          trail={<button type="button" className="iconbtn" aria-label={show ? "Hide password" : "Show password"} aria-pressed={show} onClick={() => setShow(!show)}><Icon name="eye" size={18} /></button>} />
+        <div className="row between"><Check checked={remember} onChange={(e) => setRemember(e.target.checked)}>Remember my username</Check><Link href="/forgot-password" className="link">Forgot password?</Link></div>
+        <Btn variant="danger" block type="submit" disabled={busy}>{busy ? "Signing in…" : "Login to Portal"}</Btn>
       </div>
+      <div className="auth-new"><span>Need an account? Contact your department administrator.</span></div>
     </form>
   );
 }

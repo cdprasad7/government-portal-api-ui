@@ -1,33 +1,40 @@
 # AAMBU 108 – Government Portal (Next.js 14, App Router, TypeScript)
 
-Government version of the AAMBU 108 portal. Built from the original `aambu-108-portal-01` project and the
-"aambu government" mock-ups (teal banner, red CTAs, rounded cards) with a **green sidebar** (your logo, no state emblem) in the style of the CoWIN government dashboard.
+Government version of the AAMBU portal. It shares the Hospital Portal design system, recoloured to green (`#017E7E`), and shows live records from the AAMBU API.
 
+## Run
 ```bash
 npm install
-npm run dev     # http://localhost:3000  (redirects to /login)
+npm run dev     # http://localhost:3000  (public main page; staff login at /login)
 ```
+Set the API address in `.env`:
+```
+AAMBU_FASTAPI_URL=https://api.aambu.in
+```
+In production (`npm run build`, `npm start`) the address must use HTTPS. Keep `.env` out of version control.
 
-## What changed
+Only `government_admin` and `government_officer` accounts can sign in. Officers see their own district and can only create incidents; administrators can also add records, decide applications and read the logs. The API enforces this, and the portal hides what an account cannot use.
+
+## How data reaches a screen
+1. `app/api/session/*` signs in and out and handles password resets. Tokens stay in HttpOnly cookies and are renewed automatically, for up to 12 hours.
+2. `app/api/bridge/[...path]` forwards requests to the API. Only the routes listed in that file are allowed; changes need a CSRF token.
+3. `lib/gov-data.ts` has the record types, the API calls and the shared calculations.
+4. `components/screens/*` has the screens; `app/(portal)/[...slug]/page.tsx` maps each address to its screen.
+
+## Files
 | File | Purpose |
 |---|---|
-| `app/gov.css` | Government theme. **Re-skin the green sidebar via `--g-900 … --g-50`** at the top of the file |
-| `components/gov-shell.tsx` | Teal banner, green sidebar (emblem, expandable menu, logout), top utility bar |
-| `components/gov-popups.tsx` | The 15 government pop-ups (`useGovPopup().show("critical")`), gallery at `/popups` |
-| `components/gov-map*.tsx` | Leaflet map of West Bengal (incidents / ambulances / hospitals) |
-| `lib/gov.ts` | Navigation, all screen definitions and demo data – replace with your API |
-| `app/(portal)/dashboard` | State Government Dashboard |
-| `app/(portal)/[...slug]` | Renders every other screen from `lib/gov.ts` (list, form, detail, analytics, map, matrix, preview) |
+| `app/globals.css`, `app/gov.css` | Shared design system, and the parts only this portal needs |
+| `components/gov-bits.tsx` | Loading and error states, lists with filters, detail cards, forms |
+| `components/gov-session.tsx` | Signed-in account and the items that need attention |
+| `components/gov-shell.tsx` | Header, search, sidebar, account menu |
+| `components/gov-popups.tsx` | Confirmation and result dialogs: `useDialog()` |
+| `components/gov-map*.tsx` | Map of open incidents and ambulances that have reported a position |
+| `lib/gov.ts` | Navigation and page headings |
+| `lib/brand.ts` | Logo, name and labels |
 
-## Screens (38 + 15 pop-ups)
-Auth (4): `/login`, `/login-verification`, `/forgot-password`, `/reset-password`
-Dashboard & operations: `/dashboard` `/live-operations` `/incidents` `/incident-details` `/create-incident` `/alerts`
-Hospitals: `/hospital-capacity` `/hospitals` `/hospitals-add` `/hospital-details` `/hospital-registration` `/hospital-approvals`
-Ambulance fleet: `/fleet-map` `/ambulance-tracking` `/ambulances` `/ambulances-add` `/ambulance-registration` `/ambulance-approvals` `/driver-overview` `/driver-attendance` `/driver-performance` `/driver-details`
-Analytics: `/analytics` `/reports` `/report-config` `/report-preview`
-Staff & settings: `/government-admin` `/staff` `/staff-add` `/roles-permissions` `/profile-settings` `/system-settings` `/audit-logs` `/access-logs`
-
-## Notes
-- Branding (sidebar logo, name, tagline, banner text, footer, user chip) is customised in `lib/brand.ts`; replace `public/logo.png` with your logo.
-- All data is demo data; login just navigates (add real authentication).
-- Map tiles need internet access (CARTO / OpenStreetMap).
+## Limits set by the API
+- Each list returns at most 200 records, so totals cover those records only.
+- There is no response-time, rating or scheduled-report data, so the portal does not show any.
+- Drivers are listed from vehicles, trips and driver accounts, because the API has no driver list.
+- The map needs internet access. Street tiles come from OpenStreetMap, which suits light use; use a paid tile provider for heavy traffic.
