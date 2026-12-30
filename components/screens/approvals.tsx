@@ -20,7 +20,7 @@ function Queue<T extends Rec<unknown>>({ rows, cols, name, href }: { rows: T[]; 
   );
 }
 export function HospitalApprovals() {
-  const q = useLoad(async () => { const [rows, district] = await Promise.all([gov.hospitalApps(), districtNames()]); return { rows, district }; });
+  const q = useLoad(async () => { const [rows, district] = await Promise.all([gov.hospitalApps(), districtNames()]); return { rows, district }; }, "", 20);
   return <Loaded q={q}>{({ rows, district }) => <Queue rows={rows} name="Hospital applications" href="/hospital-registration" cols={[
     { h: "Hospital", f: (h) => text(h.data.name) }, { h: "City", f: (h) => text(h.data.city) }, { h: "District", f: (h) => district(h.data.district_id), filter: true },
     { h: "Licence No.", f: (h) => text(h.data.hospital_license_no) }, { h: "Beds", f: (h) => text(h.data.total_beds) }]} />}</Loaded>;
@@ -38,21 +38,23 @@ export function DriverApprovals() {
 }
 
 /* ---------- one application ---------- */
-function Review({ path, field, notes, status, what, done }: { path: string; field: string; notes?: boolean; status: string | null; what: string; done: () => Promise<void> }) {
+function Review({ path, field, notes, revision, status, what, done }: { path: string; field: string; notes?: boolean; revision?: string; status: string | null; what: string; done: () => Promise<void> }) {
   const { isAdmin } = useSession(); const dialog = useDialog(); const [note, setNote] = useState("");
   const ask = (value: "approved" | "rejected" | "query", title: string, effect: string, confirm: string) => dialog({
     icon: value === "approved" ? "success" : value === "rejected" ? "cancel" : "records", tone: value === "approved" ? "green" : value === "rejected" ? "red" : "blue",
     title, text: `${what} ${effect}`, confirm, cancel: "Cancel",
-    run: async () => { await call(`${path}/review`, "POST", { [field]: value, ...(notes && note.trim() ? { query_box_notes: note.trim() } : {}) }); setNote(""); await done(); },
+    run: async () => { await call(`${path}/review`, "POST", { [field]: value, ...(field === "approval_status"
+      ? { reason: note.trim(), expected_updated_at: revision }
+      : notes && note.trim() ? { query_box_notes: note.trim() } : {}) }); setNote(""); await done(); },
   });
   return (
     <Card title="Decision" icon="security" className="mt">
       {status === "approved" || status === "rejected" ? <p>This application has been <b>{status}</b>.</p>
         : !isAdmin ? <p className="muted">Only a government administrator can decide this application.</p>
         : <>
-          {notes && <TextArea label="Notes for the applicant" value={note} maxLength={4000} onChange={(e) => setNote(e.target.value)} placeholder="Explain a query or a rejection" />}
+          {notes && <TextArea label="Notes for the applicant" value={note} maxLength={field === "approval_status" ? 1500 : 4000} onChange={(e) => setNote(e.target.value)} placeholder={field === "approval_status" ? "Enter a reason to send a query" : "Explain a query or a rejection"} />}
           <div className="g-formbar">
-            <Btn variant="outline" onClick={() => ask("query", "Send a query?", "will be marked as needing more information.", "Send query")}>Send query</Btn>
+            <Btn variant="outline" disabled={field === "approval_status" && !note.trim()} onClick={() => ask("query", "Send a query?", "will be marked as needing more information.", "Send query")}>Send query</Btn>
             <Btn variant="outline-red" onClick={() => ask("rejected", "Reject application?", "will not join the network.", "Reject")}>Reject</Btn>
             <Btn variant="danger" icon="success" onClick={() => ask("approved", "Approve application?", "will join the network.", "Approve")}>Approve</Btn>
           </div>
@@ -73,7 +75,7 @@ function HospitalApp({ id }: { id: string }) {
         <HospitalInfo h={h} district={district} /><HospitalLicence h={h} />
         <Details title="Beds Applied For" icon="beds" items={[["Total beds", text(h.data.total_beds)], ["ICU beds", text(h.data.icu_total)], ["General beds", text(h.data.general_beds)], ["Received", when(h.created_at)], ["Last updated", when(h.updated_at)]]} />
       </div>
-      <Review path={`hospitals/applications/${seg(id)}`} field="approval_status" status={h.status} what={h.data.name ?? "This hospital"} done={q.reload} />
+      <Review path={`hospitals/applications/${seg(id)}`} field="approval_status" notes revision={h.updated_at} status={h.status} what={h.data.name ?? "This hospital"} done={q.reload} />
     </>
   )}</Loaded>;
 }
