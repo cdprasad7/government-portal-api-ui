@@ -1,0 +1,86 @@
+"use client";
+import Link from "next/link";
+import {useSearchParams} from "next/navigation";
+import {useEffect,useState} from "react";
+import {Btn,Card,DataTable,Field,Stat,Status,Callout,Icon} from "@/components/ui";
+import {getGovCsrfToken,isGovAdminRole,sessionFetch} from "@/lib/session";
+import type {ScreenDef} from "@/lib/gov";
+type R={id:string;status:string|null;data:Record<string,unknown>;created_at:string;updated_at:string};
+const NA="Not available";
+const val=(r:R|undefined,k:string)=>{const v=r?.data[k];return typeof v==="string"&&v.trim()?v:typeof v==="number"?String(v):NA;};
+const st=(r:R)=>r.status||NA;
+const enc=encodeURIComponent;
+async function get(path:string,signal?:AbortSignal){const res=await sessionFetch('/api/bridge/'+path,{signal});if(!res.ok)throw Error(`API ${res.status}: ${path}`);return res.json();}
+function rows(x:unknown):R[]{if(Array.isArray(x))return x as R[];if(x&&typeof x==='object'&&'items' in x&&Array.isArray(x.items))return x.items as R[];throw Error('Unexpected API response');}
+async function post(path:string,data:object){const csrf=getGovCsrfToken();if(!csrf)throw Error('Missing session CSRF token');const res=await sessionFetch('/api/bridge/'+path,{method:'POST',headers:{'Content-Type':'application/json','x-csrf-token':csrf},body:JSON.stringify(data)});if(!res.ok){const result=await res.json().catch(()=>({}));const message=typeof result.detail==='string'?result.detail:typeof result.error==='string'?result.error:`Request failed (${res.status}). Check records before retrying.`;throw Error(message);}return res.json();}
+const app='onboarding/ambulance-applications',drv='onboarding/driver-applications';
+export const phase11Slugs=['ambulances','ambulances-add','ambulance-registration','ambulance-approvals','driver-overview','driver-attendance','driver-performance','driver-details'];
+export function GovPhase11({s}:{s:ScreenDef}){
+ const [decision,setDecision]=useState('');
+ const [legacy,setLegacy]=useState(false);
+ const [scopeLabel,setScopeLabel]=useState('');
+ const [fleet,setFleet]=useState<R[]>([]);
+ const q=useSearchParams(),id=q.get('id')||'',application=q.get('application')==='1';
+ const [records,setRecords]=useState<R[]>([]),[districts,setDistricts]=useState<R[]>([]),[hospitals,setHospitals]=useState<R[]>([]),[checks,setChecks]=useState<R[]>([]),[role,setRole]=useState(''),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[revision,refresh]=useState(0),[search,setSearch]=useState(''),[district,setDistrict]=useState(''),[status,setStatus]=useState(''),[type,setType]=useState(''),[filter,setFilter]=useState(['','','','']),[form,setForm]=useState<Record<string,string>>({vehicle_type:'BLS',status:'offline'});
+ const slug=s.slug,detail=slug==='ambulance-registration'||slug==='driver-details',add=slug==='ambulances-add',approval=slug==='ambulance-approvals',driver=slug==='driver-overview'||slug==='driver-details',attendance=slug==='driver-attendance'||slug==='driver-performance';
+ useEffect(()=>{const c=new AbortController();let running=false;
+
+ async function load(){if(running||busy||decision)return;running=true;try{const me=await get('me',c.signal);let list:R[]=[],extra:R[]=[],ds:R[]=[],hs:R[]=[];if(add){[ds,hs]=await Promise.all([get('districts',c.signal).then(rows),get('hospitals',c.signal).then(rows)]);}else if(detail){if(id){const path=driver?drv:application?app:'ambulances';list=[await get(path+'/'+enc(id),c.signal)];if(!driver&&!application)extra=rows(await get('ambulances/'+enc(id)+'/health-checks',c.signal));}}else if(driver){
+   const response=await get(drv+'?overview=true',c.signal);
+   list=rows(response);
+   const applicationsOnly=response.overview!==true;
+   if(!c.signal.aborted)setScopeLabel(String(me.role).toUpperCase()==='SUPER_ADMIN'?'All districts':
+     response.state_name?'all districts of '+response.state_name:'Assigned district');
+   let assigned:R[]=[];
+   if(applicationsOnly && String(me.role).toUpperCase()==='SUPER_ADMIN'){
+     try{
+       assigned=rows(await get('ambulances',c.signal)).filter(v=>!!v.data.driver_id);
+     }catch{ /* Application review still works if fleet access is unavailable. */ }
+   }
+   if(!c.signal.aborted){setLegacy(applicationsOnly);setFleet(assigned);}
+ }else{list=rows(await get(approval?app:attendance?'government/driver-performance':'ambulances',c.signal));}if(!c.signal.aborted){setRole(me.role);setRecords(list);setChecks(extra);setDistricts(String(me.role).toLowerCase()==='super_admin'?ds:ds.filter(d=>d.id===String(me.district_id||'')));setHospitals(hs.filter(h=>String(h.status).toLowerCase()==='approved'));setError('');}}catch(e){if(!c.signal.aborted){setError(e instanceof Error?e.message:'API failed');setRecords([]);setFleet([]);setRole('');}}finally{running=false;if(!c.signal.aborted)setLoading(false);}}load();const timer=setInterval(load,15000);return()=>{c.abort();clearInterval(timer);};},[slug,id,application,revision,busy,add,detail,driver,approval,attendance,decision]);
+ const r=records[0];const admin=isGovAdminRole(role);
+ async function save(path:string,data:object){setBusy(true);setError('');setNotice('');try{const result=await post(path,data);if(driver&&detail){setDecision(String(result.status||'saved'));setRecords([]);return;}setNotice('Saved by backend'+(result.id?' — '+result.id:''));refresh(v=>v+1);}catch(e){setError(e instanceof Error?e.message:'Request outcome unknown');}finally{setBusy(false);}}
+ const input=(label:string,key:string,required=false,options?:string[]) => <Field key={key} label={label} req={required}>{options?<select className="select" required={required} value={form[key]||''} onChange={e=>setForm(v=>({...v,[key]:e.target.value}))}><option value="">Select</option>{options.map(x=><option key={x}>{x}</option>)}</select>:<input className="input" required={required} value={form[key]||''} onChange={e=>setForm(v=>({...v,[key]:e.target.value}))}/>}</Field>;
+ const banner=<>{error&&<Callout tone="red">{error}</Callout>}{notice&&<Callout tone="green">{notice}</Callout>}{loading&&<p>Loading backend records…</p>}</>;
+ if(add)return <>{banner}<Callout tone="blue">New ambulances are registered offline. Select an approved hospital in the operating district, or leave it unassigned. Documents and chassis number are handled through onboarding.</Callout><form onSubmit={e=>{e.preventDefault();if(!admin||busy)return;const data=Object.fromEntries(Object.entries(form).filter(([,v])=>v.trim()).map(([k,v])=>[k,v.trim()]));if(window.confirm('Register this vehicle in the backend?'))void save('ambulances',data);}}><fieldset disabled={!admin||busy||loading} style={{border:0,padding:0}}><Card title="Vehicle Information" icon="ambulance"><div className="grid g2">{input('Ambulance Number','registration_no',true)}{input('Vehicle Type','vehicle_type',true,['BLS','ALS','ICU','Neonatal'])}{input('Service Operator','service_operator')}{input('Unique Vehicle Code','unique_vehicle_code')}</div></Card><Card title="Operational Details" icon="location"><div className="grid g2"><Field label="Operating District" req><select className="select" required value={form.operating_district_id||''} onChange={e=>setForm(v=>({...v,operating_district_id:e.target.value,assigned_hospital_id:''}))}><option value="">Select district</option>{districts.map(d=><option key={d.id} value={d.id}>{val(d,'name')}</option>)}</select></Field><Field label="Base Hospital"><select className="select" value={form.assigned_hospital_id||''} onChange={e=>setForm(v=>({...v,assigned_hospital_id:e.target.value}))}><option value="">Not assigned</option>{hospitals.filter(h=>!form.operating_district_id||val(h,'district_id')===form.operating_district_id).map(h=><option key={h.id} value={h.id}>{val(h,'name')}</option>)}</select></Field>{input('Operational Status','status',true,['offline'])}</div></Card><Card title="Documents" icon="records"><p>RC, insurance and fitness documents are handled through onboarding applications.</p></Card><div className="g-formbar"><Btn href="/ambulances" variant="outline">Cancel</Btn><Btn type="submit" variant="danger" disabled={busy||!admin||!!notice}>Register Ambulance</Btn></div></fieldset></form></>;
+ if(driver&&detail&&decision)return <><Callout tone="green">Application review saved. Status: {decision}</Callout><Btn href="/driver-overview" variant="outline">Back to Driver Overview</Btn></>;
+ if(detail)return <>{banner}<Btn href={driver?'/driver-overview':application?'/ambulance-approvals':'/ambulances'} variant="outline">Back to list</Btn>{!id?<p>Select a record from the list.</p>:r&&<><div className="grid g2"><Card title={driver?'Driver application profile':'Ambulance Registration Profile'} icon="records"><dl className="kv">{[['Record ID',r.id],['Status',st(r)],...(driver?['full_name','licence_number','licence_expiry','driving_experience']:['registration_no','vehicle_type','service_operator','operating_district_id','assigned_hospital_id','driver_id']).map(k=>[k.replaceAll('_',' '),val(r,k)])].map(([k,v])=><div key={k} style={{display:'contents'}}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></Card><Card title="Documents" icon="download">{(driver?['fitness_cert_url','video_url']:['rc_insurance_permit_url','equipment_cert_url','fitness_cert_url','puc_cert_url','ownership_proof_url']).map(k=>{const v=val(r,k);return <p key={k}>{k.replaceAll('_',' ')}: {/^https:\/\//i.test(v)?<a href={v} target="_blank" rel="noopener noreferrer">Open supplied link</a>:NA}</p>;})}<p>Document verification is not established by a link.</p></Card></div>{!driver&&!application&&<Card title="Vehicle Health Checks"><DataTable head={['ID','Status','Recorded']} rows={checks.map(x=>[x.id,st(x),x.created_at])} pageSize={10}/></Card>}{(application||driver)&&admin&&(driver?['pending','submitted','under_review']:['pending','submitted','query','under_review']).includes(st(r))&&<Card title="Application Review">{(['approved','rejected','query'] as const).map(v=><Btn key={v} disabled={busy||!!notice} variant="outline" onClick={()=>{if(window.confirm(`Set application status to ${v}?`))void save((driver?drv:app)+'/'+enc(r.id)+'/review',{admin_status:v});}}>{v==='query'?'Request clarification':v==='approved'?'Approve':'Reject'}</Btn>)}</Card>}</>}</>;
+ const filtered=records.filter(x=>{const [a,b,c,d]=filter;return (!a||[x.id,val(x,'registration_no'),val(x,'full_name'),val(x,'owner_name'),val(x,'username'),val(x,'district_name'),val(x,'ambulance'),val(x,'licence_number')].join(' ').toLowerCase().includes(a.toLowerCase()))&&(!b||val(x,driver?'district_name':'operating_district_id')===b)&&(!c||st(x)===c)&&(!d||(driver?(x.data.ambulance?'assigned':'unassigned'):val(x,'vehicle_type'))===d);});
+ const count=(v:string)=>records.filter(x=>st(x)===v).length;
+ const stats=attendance?[['Attendance records',records.length],['Present records',records.filter(x=>val(x,'attendance_status')==='present').length]]:driver?[['Driver applications',records.filter(x=>st(x)!=='No application').length],...(!legacy?[['Without application',count('No application')]]:[]),['Approved applications',count('approved')]]:approval?[['Total Applications',records.length],['Pending Verification',count('pending')+count('submitted')+count('query')+count('under_review')],['Approved',count('approved')],['Rejected',count('rejected')]]:[['Total Registered',records.length],['Available',count('available')],['Offline',count('offline')],['Maintenance',count('maintenance')]];
+ return <>{banner}{driver&&<>
+  <div className="row between"><div>{!loading&&!error&&<strong>Showing drivers in {scopeLabel==='All districts'?'all districts':scopeLabel==='Assigned district'||!scopeLabel?'your assigned district':scopeLabel}</strong>}<p className="muted">Review submitted applications across your state. Select Details to see what a driver needs to do next.</p></div>
+    <Btn variant="outline" disabled={loading} onClick={()=>{setLoading(true);refresh(v=>v+1);}}>Refresh drivers</Btn>
+  </div>
+  {legacy&&!error&&<Callout tone="amber">The connected API lists applications only. Drivers without applications will appear by username after the backend update.</Callout>}
+  {legacy&&!error&&fleet.length>0&&<Card title="Assigned ambulances" icon="ambulance">
+    <DataTable pageSize={10} head={['Registration','Driver account ID','Vehicle status']} rows={fleet.map(v=>[val(v,'registration_no'),val(v,'driver_id'),st(v)])}/>
+  </Card>}
+ </>}{attendance&&<Callout tone="blue">The performance endpoint returns attendance records only. Driver identity, response times, ratings, absence totals and trip performance are not supplied. No estimated metrics are shown.</Callout>}<div className="g-stats">{stats.map(([label,n])=><Stat key={label} icon="records" label={String(label)} value={loading||error?'—':String(n)} tone="teal"/>)}</div><div className="card g-filter"><Field label="Search"><input className="input" placeholder={driver?'Name or vehicle number':undefined} value={search} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')setFilter([search.trim(),district,status,type]);}}/></Field>
+ {driver&&!legacy&&<>
+   <Field label="District"><select className="select" value={district} onChange={e=>setDistrict(e.target.value)}>
+     <option value="">All districts</option>
+     {Array.from(new Set(records.map(x=>val(x,'district_name')))).sort().map(v=><option key={v}>{v}</option>)}
+   </select></Field>
+   <Field label="Ambulance"><select className="select" value={type} onChange={e=>setType(e.target.value)}>
+     <option value="">All assignments</option><option value="assigned">Assigned</option><option value="unassigned">Unassigned</option>
+   </select></Field>
+ </>}
+ {!attendance&&!driver&&<><Field label="District"><select className="select" value={district} onChange={e=>setDistrict(e.target.value)}><option value="">All Districts</option>{Array.from(new Set(records.map(x=>val(x,'operating_district_id')))).map(v=><option key={v}>{v}</option>)}</select></Field><Field label="Type"><select className="select" value={type} onChange={e=>setType(e.target.value)}><option value="">All Types</option>{Array.from(new Set(records.map(x=>val(x,'vehicle_type')))).map(v=><option key={v}>{v}</option>)}</select></Field></>}<Field label="Status"><select className="select" value={status} onChange={e=>setStatus(e.target.value)}><option value="">All Status</option>{Array.from(new Set(records.map(st))).map(v=><option key={v}>{v}</option>)}</select></Field><div className="g-fbtn"><Btn variant="danger" onClick={()=>setFilter([search.trim(),district,status,type])}>Apply Filters</Btn><Btn variant="outline" onClick={()=>{setSearch('');setDistrict('');setStatus('');setType('');setFilter(['','','','']);}}>Reset</Btn></div></div><Card><b>Total Records: {loading||error?'—':filtered.length}</b>{!loading&&!error&&!filtered.length&&<p>{driver ? records.length?'No drivers match these filters. Reset filters to see all results.':legacy?'No driver applications are visible for this account.':scopeLabel==='All districts'?'No driver accounts or applications found.':scopeLabel==='Assigned district'?'No drivers found in this district. Statewide reporting requires the updated API.':'No drivers or applications found in this state.':'No records found.'}</p>}<DataTable key={JSON.stringify(filter)} pageSize={10} head={attendance?['Record ID','Shift','Check-in','Check-out','Hours','Status']:driver?['Driver','District','Ambulance','Licence','Application status','Actions']:['ID','Vehicle No.','Type','District','Operator','Status','Actions']} rows={filtered.map(x=>attendance?[x.id,val(x,'shift_name'),val(x,'checked_in_at'),val(x,'checked_out_at'),val(x,'hours_worked'),val(x,'attendance_status')]:driver?[
+ <span key="driver">{String(x.data.full_name||x.data.username||x.id)}
+   {!!x.data.username&&!!x.data.full_name&&<small style={{display:'block'}}>{String(x.data.username)}</small>}
+   {x.data.active===false&&' (inactive)'}</span>,
+ val(x,'district_name'),legacy?NA:val(x,'ambulance'), val(x,'licence_number'),<Status key="s" v={st(x)}/>,
+ (legacy||!!x.data.application_id)&&x.data.can_review!==false&&['submitted','pending','under_review'].includes(st(x))?
+ <Link key="l" className="btn btn-outline btn-sm" href={'/driver-details?id='+enc(x.id)}>Review application</Link>:
+ <details key="details" style={{whiteSpace:'normal',minWidth:110}}>
+   <summary className="link" style={{cursor:'pointer'}}>Details</summary>
+   <p style={{maxWidth:230}}>{st(x)==='No application'?'This driver has an account but no application. The driver must submit an onboarding application before review.':
+   st(x)==='draft'?'Waiting for the driver to submit the application.':
+   st(x)==='query'?'Waiting for the driver to respond and resubmit.':
+   ['submitted','pending','under_review'].includes(st(x))?'Your current account cannot review this application.':
+   'No review is pending. Current status: '+st(x)}</p>
+ </details>
+ ]:[x.id,val(x,'registration_no'),val(x,'vehicle_type'),val(x,'operating_district_id'),val(x,'service_operator'),<Status key="s" v={st(x)}/>,<Link key="l" className="link" aria-label="View ambulance details" title="View ambulance details" href={'/ambulance-registration?id='+enc(x.id)+(approval?'&application=1':'')}><Icon name="eye" size={18}/></Link>])}/></Card></>;
+}

@@ -86,3 +86,18 @@ export const PAGES: Record<string, [string, string, string]> = {
   "access-logs": ["Access Logs", "Recorded account and system access events.", "security"],
   search: ["Search Results", "Matching incidents, hospitals and ambulances.", "search"],
 };
+
+export type Tone = "red" | "green" | "amber" | "blue" | "teal" | "purple";
+export type StatDef = [icon: string, value: string, label: string, tone: Tone, delta?: string];
+export type FormField = { l: string; t?: "text" | "select" | "date" | "textarea" | "file"; o?: string[]; req?: boolean; ph?: string; span?: 2 };
+export type ScreenDef = {
+  slug: string; title: string; sub: string; icon: string; group: string; kind: "list" | "form" | "detail" | "analytics" | "map" | "matrix" | "preview" | "capacity" | "alerts";
+  stats?: StatDef[];
+  filters?: { l: string; o: string[] }[];
+  table?: { head: string[]; rows: (string | number)[][]; status?: number[]; sev?: number[]; link?: string };
+  sections?: { title: string; icon: string; fields: FormField[] }[];
+  submit?: { label: string; popup: string };
+  kv?: { title: string; icon: string; items: [string, string][] }[];
+  actions?: string[];
+};
+

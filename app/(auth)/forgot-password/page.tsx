@@ -14,7 +14,7 @@ export default function ForgotPasswordPage() {
   const request = async () => {
     setBusy(true); setErr("");
     try {
-      const r = await fetch("/api/session/forgot-password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: id.trim() }) });
+      const r = await fetch("/api/session/password/forgot", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: id.trim() }) });
       if (r.ok) { setSent(true); setWait(60); }
       else setErr(r.status === 503 ? "Password reset by email is not set up on the AAMBU server yet. Ask your department administrator for help." : "The reset email could not be sent. Please try again later.");
     } catch { setErr("Could not reach the portal. Check your connection and try again."); }

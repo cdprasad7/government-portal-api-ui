@@ -28,6 +28,12 @@ export default function LoginPage() {
     try { if (remember) localStorage.setItem(SAVED_USER, username); else localStorage.removeItem(SAVED_USER); } catch {}
     try {
       const r = await fetch("/api/session/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username, password }) });
+      const result = await r.clone().json().catch(()=>null);
+      if (r.ok && result?.mfa_required && typeof result.challenge_id === "string"){
+        sessionStorage.setItem("aambu-gov-login-challenge",result.challenge_id);
+        window.location.assign("/login-verification");
+        return;
+      }
       if (r.ok) { window.location.assign("/dashboard"); return; }
       setErr((await r.json().catch(() => null))?.error ?? "Sign in failed. Please try again.");
     } catch { setErr("Could not reach the portal. Check your connection and try again."); }

@@ -1,54 +1,107 @@
+// Copy to app/api/bridge/[...path]/route.ts in each Next.js portal.
+// Copy api_catalog.json beside this file and adjust the import path if needed.
 import { NextRequest, NextResponse } from "next/server";
-import { ACCESS, REFRESH, backendBase, callBackend, clearSession, csrfOk, fail, renew, setTokens, type Tokens } from "@/lib/server-session";
+import { isSameOrigin } from "@/lib/same-origin";
+import { backendFetch } from "@/lib/backend-fetch";
+import catalog from "./api_catalog.json";
 
-/* Only the calls this portal makes are forwarded. The backend still checks role and district. */
-const ROUTES: [string, RegExp][] = [
-  ["GET", /^government\/(incidents|fleet-map|hospital-capacity|driver-performance|audit-logs|access-logs)$/],
-  ["GET", /^government\/reports(\/[^/]+)?$/], ["POST", /^government\/reports$/],
-  ["GET", /^government\/staff$/], ["POST", /^government\/staff$/],
-  ["GET", /^trips\/[^/]+(\/telemetry\/latest)?$/], ["POST", /^trips$/],
-  ["GET", /^hospitals(\/[^/]+(\/beds)?)?$/], ["POST", /^hospitals$/],
-  ["GET", /^hospitals\/applications\/[^/]+$/], ["POST", /^hospitals\/applications\/[^/]+\/review$/],
-  ["GET", /^ambulances(\/[^/]+(\/health-checks)?)?$/], ["POST", /^ambulances$/],
-  ["GET", /^drivers\/[^/]+\/attendance$/],
-  ["GET", /^onboarding\/(ambulance|driver)-applications(\/[^/]+)?$/], ["POST", /^onboarding\/(ambulance|driver)-applications\/[^/]+\/review$/],
-  ["GET", /^(districts|roles|system-config|notifications)$/],
-  ["PATCH", /^system-config\/[^/]+$/],
-  ["GET", /^me$/], ["PATCH", /^me$/], ["POST", /^auth\/password\/change$/],
+const apiBase = process.env.AAMBU_FASTAPI_URL;
+const secure = process.env.NODE_ENV === "production";
+const accessName = secure ? "__Host-aambu-gov-access" : "aambu-gov-access";
+type Context = { params: Promise<{ path: string[] }> };
+const partnerManagement = [
+  ["POST", "/api/v1/service-accounts"],
+  ["GET", "/api/v1/service-accounts"],
+  ["PATCH", "/api/v1/service-accounts/{account_id}"],
+  ["POST", "/api/v1/service-accounts/{account_id}/keys"],
+  ["GET", "/api/v1/service-accounts/{account_id}/keys"],
+  ["POST", "/api/v1/service-accounts/{account_id}/keys/{key_id}/rotate"],
+  ["POST", "/api/v1/service-accounts/{account_id}/keys/{key_id}/revoke"],
+  ["GET", "/api/v1/service-accounts/{account_id}/usage"],
+];
+const hoogwayEndpoints = [
+  ["GET", "/api/v1/hoogway/calls"],
+  ["GET", "/api/v1/hoogway/calls/{id}"],
+  ["GET", "/api/v1/hoogway/calls/{id}/recording"],
+  ["GET", "/api/v1/hoogway/batches/{id}"],
+  ["GET", "/api/v1/hoogway/batches/{id}/calls"],
+  ["GET", "/api/v1/hoogway/agents"],
+  ["GET", "/api/v1/hoogway/agents/{id}"],
+  ["GET", "/api/v1/hoogway/usage"],
+  ["GET", "/api/v1/hoogway/recordings/{id}"],
 ];
 
-async function handle(request: NextRequest, { params }: { params: { path: string[] } }) {
-  const base = backendBase();
-  if (!base) return fail("Backend is not configured", 503);
-  let parts: string[];
-  try { parts = params.path.map(decodeURIComponent); } catch { return fail("Invalid path", 400); }
-  if (parts.some((p) => !p || p === "." || p === ".." || /[\\/]/.test(p))) return fail("Invalid path", 400);
-  const path = parts.map(encodeURIComponent).join("/");
-  if (!ROUTES.some(([method, pattern]) => method === request.method && pattern.test(path))) return fail("Route unavailable", 404);
-  if (request.method !== "GET" && !csrfOk(request)) return fail("CSRF check failed", 403);
-  const body = request.method === "GET" ? undefined : await request.text();
-  if (body && body.length > 65536) return fail("Payload too large", 413);
-
-  const refresh = request.cookies.get(REFRESH)?.value;
-  let access = request.cookies.get(ACCESS)?.value;
-  let renewed: Tokens | null = null;
-  const signedOut = () => clearSession(fail("Session expired", 401));
-  try {
-    if (!access && refresh) { renewed = await renew(base, refresh); access = renewed?.access_token; }
-    if (!access) return signedOut();
-    const send = () => callBackend(base, path + request.nextUrl.search, { method: request.method, body }, access);
-    let result = await send();
-    if (result.status === 401 && refresh && !renewed) {
-      renewed = await renew(base, refresh);
-      if (!renewed) return signedOut();
-      access = renewed.access_token;
-      result = await send();
-    }
-    if (result.status === 401) return signedOut();
-    const headers = { "content-type": result.headers.get("content-type") ?? "application/json", "cache-control": "no-store" };
-    const response = new NextResponse(result.status === 204 ? null : await result.arrayBuffer(), { status: result.status, headers });
-    if (renewed) setTokens(response, renewed);
-    return response;
-  } catch { return fail("Could not reach the AAMBU server", 502); }
+function allowed(method: string, path: string): boolean {
+  if (method === "GET" && path === "/api/v1/government/state-activity") return true;
+  const entries = [...catalog.map((entry) => [entry.method, entry.path]), ...partnerManagement, ...hoogwayEndpoints];
+  return entries.some(([entryMethod, entryPath]) => {
+    if (entryMethod !== method || entryPath.startsWith("/api/v1/auth/")) return false;
+    const pattern = "^" + entryPath.replace(/\{[^/}]+\}/g, "[^/]+") + "$";
+    return new RegExp(pattern).test(path);
+  });
 }
-export { handle as GET, handle as POST, handle as PATCH };
+
+async function handle(request: NextRequest, context: Context) {
+  if (!apiBase || (secure && !apiBase.startsWith("https://"))) {
+    return NextResponse.json({ error: "Server configuration missing" }, { status: 503 });
+  }
+  const parts = (await context.params).path;
+  if (!parts?.length || parts.some((part) => !part || part === "." || part === ".." || part.includes("/"))) {
+    return NextResponse.json({ error: "Invalid path" }, { status: 400 });
+  }
+  const path = "/api/v1/" + parts.map(encodeURIComponent).join("/");
+  if (!allowed(request.method, path)) return NextResponse.json({ error: "Route unavailable" }, { status: 404 });
+  if (!["GET", "HEAD"].includes(request.method)) {
+    if (!isSameOrigin(request) ||
+        !request.cookies.get("aambu-gov-csrf")?.value ||
+        request.headers.get("x-csrf-token") !== request.cookies.get("aambu-gov-csrf")?.value) {
+      return NextResponse.json({ error: "CSRF check failed" }, { status: 403 });
+    }
+  }
+  const token = request.cookies.get(accessName)?.value;
+  if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const body = request.method === "GET" ? undefined : await request.text();
+  if (body && body.length > 65536) return NextResponse.json({ error: "Payload too large" }, { status: 413 });
+  if (process.env.AAMBU_LOCAL_ONLY === "1" &&
+      /^\/api\/v1\/(?:hoogway(?:\/|$)|usage$|calls\/[^/]+\/(?:callback|cancel|recording)$)/.test(path)) {
+    return NextResponse.json({ error: "External telephony is disabled for local tests" }, { status: 503 });
+  }
+  const backendUrl = new URL(path + request.nextUrl.search, apiBase);
+  const forward = (access: string) => backendFetch(backendUrl, {
+    method: request.method, cache: "no-store",
+    headers: { authorization: `Bearer ${access}`, ...(body ? { "content-type": "application/json" } : {}) },
+    body,
+  });
+  let backend: Response;
+  try {
+    backend = await forward(token);
+  } catch (error) {
+    const timeout = error instanceof Error && error.message.includes("timed out");
+    const status = timeout ? 504 : 502;
+    console.warn("Government API transport error", request.method, parts[0], status);
+    return NextResponse.json({error: timeout ? "Backend request timed out" : "Backend unavailable"}, {status});
+
+  }
+  if (backend.status >= 500) console.warn("Government API upstream error",request.method,parts[0],backend.status);
+  if ((backend.headers.get("content-type") ?? "").toLowerCase().includes("text/html")) {
+    return NextResponse.json({ error: `Backend returned an HTML response (HTTP ${backend.status}). Check the backend service or proxy.` }, { status: 502 });
+  }
+  if (backend.status === 204 || backend.status === 205 || backend.status === 304) {
+    return new NextResponse(null, { status: backend.status, headers: { "cache-control": "no-store" } });
+  }
+  let data: ArrayBuffer;
+  try { data = await backend.arrayBuffer(); }
+  catch { return NextResponse.json({ error: "Backend response could not be read" }, { status: 502 }); }
+  const response = new NextResponse(data, {
+    status: backend.status,
+    headers: { "content-type": backend.headers.get("content-type") || "application/json",
+               "cache-control": "no-store" },
+  });
+  return response;
+}
+
+export const GET = handle;
+export const POST = handle;
+export const PUT = handle;
+export const PATCH = handle;
+export const DELETE = handle;

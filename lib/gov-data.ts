@@ -1,4 +1,5 @@
 "use client";
+import {sessionFetch} from "./session";
 /* Every figure and row in the portal comes from here: the AAMBU API through /api/bridge. */
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -29,7 +30,7 @@ function message(body: unknown, status: number) {
   return String(b.detail ?? b.error ?? `Request failed (${status})`);
 }
 export async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-  const r = await fetch(`/api/bridge/${path}`, { method, cache: "no-store", headers: { ...(body ? { "content-type": "application/json" } : {}), ...(method !== "GET" ? { "x-csrf-token": cookie("aambu-gov-csrf") } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const r = await sessionFetch(`/api/bridge/${path}`, { method, cache: "no-store", headers: { ...(body ? { "content-type": "application/json" } : {}), ...(method !== "GET" ? { "x-csrf-token": cookie("aambu-gov-csrf") } : {}) }, body: body ? JSON.stringify(body) : undefined });
   if (r.status === 401) { window.location.assign("/login"); throw new Error("Your session has expired. Please sign in again."); }
   const data = await r.json().catch(() => null);
   if (!r.ok) throw new Error(message(data, r.status));
@@ -55,6 +56,7 @@ export const gov = {
   hospitalApp: (id: string) => call<Hospital>(`hospitals/applications/${seg(id)}`),
   ambulanceApps: () => list<Application>("onboarding/ambulance-applications"),
   ambulanceApp: (id: string) => call<Application>(`onboarding/ambulance-applications/${seg(id)}`),
+  driverOverview: () => list<Application>("onboarding/driver-applications?overview=true"),
   driverApps: () => list<Application>("onboarding/driver-applications"),
   driverApp: (id: string) => call<Application>(`onboarding/driver-applications/${seg(id)}`),
   staff: () => list<Staff>("government/staff"),
@@ -130,6 +132,7 @@ export async function mapPoints(trips: Trip[], fleet: Ambulance[]): Promise<Poin
   const points: Point[] = []; const seen = new Set<string>();
   const add = (lat: unknown, lng: unknown, kind: Point["kind"], txt: string) => {
     if (lat == null || lng == null || lat === "" || lng === "" || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) return false;
+    if (!String(lat).trim() || !String(lng).trim() || Math.abs(Number(lat))>90 || Math.abs(Number(lng))>180 || (!Number(lat) && !Number(lng))) return false;
     points.push({ lat: Number(lat), lng: Number(lng), kind, text: txt }); return true;
   };
   open.forEach((t) => add(t.data.pickup_lat, t.data.pickup_lng, "incident", `${caseCode(t)} · ${label(t.data.emergency_type)} · ${label(t.status)}`));

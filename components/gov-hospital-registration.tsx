@@ -1,0 +1,37 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+import {useSearchParams} from "next/navigation";
+import {Btn,Card,Callout,Status} from "@/components/ui";
+import {hospitalAPI,type HospitalApplication} from "@/lib/gov-hospital";
+import {getField,formatDate,formatStatus} from "@/lib/gov-emergency";
+import {isGovAdminRole,sessionFetch} from "@/lib/session";
+import {reviewHospital,pendingReview,type ReviewDecision} from "@/lib/gov-hospital-review";
+export function GovHospitalRegistration(){
+ const id=useSearchParams().get("id")??"";
+ const [record,setRecord]=useState<HospitalApplication|null>(null),[role,setRole]=useState(""),[districts,setDistricts]=useState<Record<string,string>>({});
+ const [error,setError]=useState(""),[message,setMessage]=useState(""),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[key,setKey]=useState(0);
+ const [reason,setReason]=useState("");
+ const [decision,setDecision]=useState<ReviewDecision|null>(null);const busy=useRef(false);
+ useEffect(()=>{const c=new AbortController();setRecord(null);setRole("");setLoading(true);setError("");setMessage("");setDecision(null);setReason("");if(!id){setLoading(false);return;}
+ async function load(){try{const [r,p]=await Promise.all([hospitalAPI.applicationDetails(id,c.signal),sessionFetch("/api/bridge/me",{signal:c.signal})]);if(!p.ok)throw new Error("Unable to verify permissions");const profile=await p.json();if(c.signal.aborted)return;if(r.id!==id)throw new Error("Hospital reference mismatch.");setRecord(r);setRole(profile.role);}catch(e){if(!c.signal.aborted)setError(e instanceof Error?e.message:"Unable to load application");}finally{if(!c.signal.aborted)setLoading(false);}}
+ void load();hospitalAPI.districts(c.signal).then(r=>{if(!c.signal.aborted)setDistricts(Object.fromEntries(r.map(d=>[d.id,getField(d,"name",d.id)])));}).catch(()=>{});return()=>c.abort();},[id,key]);
+ const canReview=isGovAdminRole(role)&&!!record&&record.id===id&&pendingReview(record);
+ async function submit(){if(!decision||!record||(decision==="query"&&!reason.trim())||!canReview||busy.current)return;busy.current=true;setSaving(true);setError("");setMessage("");try{const r=await reviewHospital(id,decision,reason,record.updated_at);setRecord(r);setReason("");setMessage(`Review saved: ${formatStatus(decision)}`);setDecision(null);}catch(e){setError(e instanceof Error?e.message:"Review not verified. Refresh before retrying.");}finally{busy.current=false;setSaving(false);}}
+ const field=(k:string)=>record?getField(record,k):"Not available";
+ const pairs=(items:[string,React.ReactNode][]) => <dl className="kv">{items.map(([label,value])=><div key={label} style={{display:"contents"}}><dt>{label}</dt><dd style={{overflowWrap:"anywhere"}}>{value}</dd></div>)}</dl>;
+ let certificate:string|null=null;try{const u=new URL(field("license_document_url"));if(u.protocol==="https:")certificate=u.href;}catch{}
+ return <><div className="row between" style={{marginBottom:16,gap:12,flexWrap:"wrap"}}><span>{loading?"Loading application...":record?"● Live API Connected":"Application details"}</span><div className="row" style={{gap:8}}><Btn href="/hospital-approvals" variant="outline">Back to Approvals</Btn><Btn disabled={saving} onClick={()=>setKey(k=>k+1)}>Refresh</Btn></div></div>{error&&<Callout tone="red" icon="warning">{error}</Callout>}{message&&<Callout tone="green" icon="success">{message}</Callout>}{!id&&<Callout tone="blue">Select an application from Hospital Approvals.</Callout>}{record&&<><div className="grid g2" style={{gap:16}}><Card title="Registration" icon="records">{pairs([["Reference No.",record.id],["Registered On",formatDate(record.created_at)],["Hospital Name",field("name")],["Registration Number",field("hospital_license_no")],["Facility Type",field("facility_type")],["Status",<Status v={formatStatus(record.status??"Unknown")}/>]])}</Card><Card title="Uploaded Documents" icon="download">{pairs([["Registration Certificate",certificate?<a className="link" href={certificate} target="_blank" rel="noopener noreferrer">Open submitted URL</a>:"Not available"],["Fire Safety Certificate","Not available"],["NOC – Pollution Board","Not available"],["Bed Licence","Not available"]])}<small>Submitted links are not independently verified.</small></Card><Card title="Hospital Information" icon="hospital">{pairs([["District",districts[field("district_id")]??field("district_id")],["Address",field("address")],["City",field("city")],["State",field("state")],["Pincode",field("pin_code")],["Contact Number",field("contact_number")],["Total Beds",field("total_beds")],["ICU Beds",field("icu_total")]])}</Card><Card title="Administrator Information" icon="security">{pairs([["Administrator ID",field("administrator_id")],["Name",field("administrator_name")],["Email",field("administrator_email")],["Phone",field("administrator_phone")]])}</Card></div>
+ {Array.isArray(record.data.review_history)&&record.data.review_history.length>0&&
+ <Card title="Review history" icon="records">
+ {record.data.review_history.map((item:{event_id:string,event:string,created_at:string,message:string})=>
+ <article key={item.event_id} style={{padding:"12px 0",borderBottom:"1px solid #dce5ec"}}>
+ <b>{item.event==="resubmitted"?"Hospital reply":item.event==="query"?"Clarification requested":formatStatus(item.event)}</b>
+ <small> &middot; {formatDate(item.created_at)}</small>
+ <div style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{item.message}</div>
+ </article>)}</Card>}
+ {!canReview&&<Callout tone="blue">{!pendingReview(record)?"Hospital status: "+formatStatus(record.status??"Unknown"):"A government administrator must approve or reject this application."}</Callout>}{canReview&&!record.data.administrator_id&&<Callout tone="amber">No administrator account is linked. Approval changes the hospital status only.</Callout>}{canReview&&<div className="g-formbar">{record.data.can_track===true?<Btn variant="outline" disabled={saving} onClick={()=>setDecision("query")}>Request Clarification</Btn>:<small>Clarifications require an application tracking token.</small>}<Btn variant="danger" disabled={saving} onClick={()=>setDecision("rejected")}>Reject</Btn><Btn variant="green" disabled={saving} onClick={()=>setDecision("approved")}>Approve</Btn></div>}{decision&&<dialog ref={node=>{if(node&&!node.open)node.showModal()}} onCancel={e=>{e.preventDefault();if(!saving){setReason("");setDecision(null)}}} aria-label="Confirm review" style={{border:0,borderRadius:16,width:"min(520px,94vw)",padding:0}}><Card title="Confirm Review" icon="warning">{error&&<p role="alert">{error}</p>}
+ {decision==="query"&&<label>What should the hospital clarify?
+ <textarea className="input" style={{height:130}} required maxLength={1500} placeholder="Describe the missing or incorrect information" value={reason} onChange={e=>setReason(e.target.value)}/>
+ <small>The applicant will see this on Track Hospital Application.</small></label>}
+ <p>Confirm {decision} for {field("name")}? {decision==="approved"&&record.data.administrator_id?"This can activate the associated hospital administrator account.":"This updates the application status."}</p><div className="g-formbar"><Btn variant="outline" disabled={saving} onClick={()=>{setReason("");setDecision(null)}}>Cancel</Btn><Btn variant="danger" disabled={saving||(decision==="query"&&!reason.trim())} onClick={()=>void submit()}>{saving?"Saving...":"Confirm"}</Btn></div></Card></dialog>}</>}</>;
+}

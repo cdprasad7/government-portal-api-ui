@@ -1,0 +1,212 @@
+/* Navigation and typography aligned with the hospital portal. */
+:root{--g-side-w:256px;--g-banner-h:64px;--font-head:"Plus Jakarta Sans Variable","Plus Jakarta Sans","Inter Variable",Arial,sans-serif}
+.g-side{background:linear-gradient(180deg,#0a4b58 0%,#073843 55%,#052b35 100%)!important;border-right:0}
+.g-gov{height:var(--g-banner-h);padding:0 20px;background:transparent;border-bottom:1px solid rgba(255,255,255,.08)}
+.g-gov img{width:40px;height:40px;padding:0;background:#f2f9fb}
+.g-gov img{border-radius:11px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.g-gov>a{gap:11px}
+.g-gov .g-gov-copy{font-size:inherit;font-weight:normal;margin:0}
+.g-gov b{font-size:19px;line-height:1.1;font-weight:800;letter-spacing:.04em}
+.g-gov small{font-size:10.5px;font-weight:500;line-height:1.5;letter-spacing:.02em;opacity:.7;margin-top:1px}
+.g-nav{padding:14px 12px 8px;gap:2px;scrollbar-color:rgba(255,255,255,.18) transparent}
+.gn{min-height:46px;gap:11px;padding:8px 10px;border-radius:10px;font-family:"Inter Variable",Inter,Arial,sans-serif;font-size:13.5px;font-weight:500;letter-spacing:0;color:rgba(255,255,255,.78)}
+.gn-icon{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.07);color:#9ee7dd;transition:background .15s,color .15s}
+.gn:hover{background:rgba(255,255,255,.07);color:#fff}
+.gn:hover .gn-icon{background:rgba(255,255,255,.12)}
+.gn.active,.gn.active-grp{background:linear-gradient(90deg,rgba(45,212,191,.22),rgba(45,212,191,.06));color:#fff;box-shadow:none;font-weight:600}
+.gn.active::before{display:block;background:#2dd4bf}
+.gn.active .gn-icon,.gn.active-grp .gn-icon{background:#2dd4bf;color:#06303a}
+.gn-sub{margin:2px 0 6px 25px;padding-left:14px;border-color:rgba(255,255,255,.16)}
+.gn-sub a{font-size:12.5px;font-weight:500;color:rgba(255,255,255,.72)}
+.gn-sub a.on{background:rgba(45,212,191,.18);color:#fff;box-shadow:none;font-weight:600}
+.g-logout{margin:0 12px 12px;padding:8px 10px;border-top:1px solid rgba(255,255,255,.08);border-radius:10px;color:#ffb3bb}
+.g-logout .gn-icon{color:#ff8a96}
+.g-banner{padding-inline:28px}
+.g-title b{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.g-title span{font-size:11.5px}
+.g-content .ph h1{font-family:var(--font-head);font-size:23px;font-weight:700;letter-spacing:-.01em}
+.g-content .card-h h2,.g-content .card>h2{font-family:var(--font-head);font-size:15px}
+.g-content .stat .v{font-family:var(--font-head);font-size:26px;font-weight:800;letter-spacing:-.02em}
+@media(min-width:1101px){.collapsed .gn>span:not(.gn-icon){display:none}.collapsed .gn>.gn-icon{display:grid}.collapsed .gn.active::before{left:-12px}}
+
+/* Match the hospital portal's Inter text and Plus Jakarta Sans headings. */
+.gshell{--font-head:"Plus Jakarta Sans Variable","Plus Jakarta Sans","Inter Variable",Arial,sans-serif;font-family:"Inter Variable",Inter,Arial,sans-serif;font-size:14px;line-height:1.5}
+.gshell button,.gshell input,.gshell select,.gshell textarea{font-family:inherit}
+.gshell h1,.gshell h2,.gshell h3,.gshell h4,.gshell .stat .v{font-family:var(--font-head)}
+.gshell .gn{font-family:inherit;font-size:13.5px}
+.gshell .gn-sub a{font-size:12.5px}
+.gshell .g-gov b{font-family:var(--font-head);font-size:19px}
+.gshell .g-title b{font-family:var(--font-head);font-size:16px}
+.gshell .g-title span{font-size:11.5px}
+.gshell .g-content .ph h1{font-size:23px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.gshell .g-content .ph p{font-size:13.5px;margin-top:3px}
+.gshell .g-content .card-h h2,.gshell .g-content .card>h2{font-size:15px;line-height:1.35;font-weight:700}
+.gshell .g-content .stat .v{font-size:26px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.gshell .g-content .stat .l{font-size:12.5px;margin-top:3px}
+.gshell .g-content .tablewrap table{font-size:13px}
+.gshell .g-content .tablewrap table thead th{font-size:11px}
+.gshell .g-crumbs,.gshell .g-foot{font-size:12px}
+@media(max-width:700px){.gshell .g-content .ph h1{font-size:20px}.gshell .g-content .stat .v{font-size:19px}.gshell .g-title b{font-size:15px}}
+
+/* Hospital style top bar and dashboard page header. */
+.gshell .g-banner{height:64px;gap:14px;padding:0 28px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.g-header-search{position:relative;display:flex;align-items:center;flex:0 0 420px;width:420px;min-width:0;margin-left:4px;color:var(--muted)}
+.g-header-search .lead{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:grid;place-items:center;color:var(--muted);pointer-events:none;z-index:1}
+.g-header-search input{width:100%;height:38px;border-radius:999px;border:1px solid var(--border);background:var(--bg);padding:0 14px 0 40px;font-size:13.5px;color:var(--text)}
+.g-header-search input::placeholder{color:var(--muted)}
+.g-header-search input:focus{outline:2px solid var(--teal);background:#fff;border-color:var(--teal)}
+.g-portal-pill{height:34px;display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--mint);color:var(--primary);font-size:13px;font-weight:600;white-space:nowrap}
+.gshell .g-burger,.gshell .g-bell{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--text-2)}
+.gshell .g-banner-spacer{flex:1 1 auto;min-width:0}
+.gshell .g-tools{flex-shrink:0}
+.gshell .g-date{height:34px;padding:0 10px;border-radius:999px;box-shadow:none}
+.gshell .g-prof{height:38px;border-radius:999px;padding:3px 10px 3px 3px;box-shadow:none}
+.gshell .g-prof-avatar{width:32px;height:32px;border-radius:50%}
+.gshell .g-prof{min-width:0}
+.gshell .g-util{padding:16px 28px 0;max-width:1600px}
+.gshell .g-content{padding:10px 28px 28px;max-width:1600px}
+.gshell .g-content .ph{gap:14px;margin-bottom:22px;padding-bottom:0}
+.gshell .g-content .ph .ico{width:44px;height:44px;border-radius:12px;background:var(--mint);color:var(--teal)!important}
+.gshell .g-content .ph p{color:var(--muted)}
+.gshell .g-content .ph .actions{margin-left:auto}
+.gshell .g-content .ph .btn-outline{height:32px;border-radius:8px;padding:0 12px;font-size:12.5px;border-color:var(--border-2)}
+.gshell .g-crumbs{gap:6px;color:var(--muted);font-size:12px}
+.gshell .g-crumbs b{color:var(--text)}
+@media(max-width:1100px){.gshell .g-banner{padding-inline:20px}.gshell .g-util,.gshell .g-content{padding-left:20px;padding-right:20px}}
+@media(max-width:1250px){.gshell .g-date{display:none}}
+@media(max-width:950px){.g-portal-pill{display:none}.g-header-search{width:clamp(220px,40vw,420px);min-width:220px}}
+@media(max-width:700px){.g-header-search{width:clamp(170px,40vw,300px);min-width:170px}.gshell .g-util,.gshell .g-content{padding-left:14px;padding-right:14px}.gshell .g-content .ph{gap:10px;margin-bottom:16px}.gshell .g-content .ph .actions{width:100%;margin-left:0}}
+@media(max-width:540px){.g-header-search{display:none}.gshell .g-banner{padding-inline:14px}.gshell .g-banner-spacer{flex:1}}
+@media(max-width:1100px){.gshell .g-side{width:min(86vw,272px)}}
+@media(max-width:1500px){.gshell .g-portal-pill{display:none}}
+@media(min-width:1101px) and (max-width:1450px){
+  :root{--g-side-w:232px}
+  .gshell .g-banner{padding-inline:22px}
+  .gshell .g-util,.gshell .g-content{padding-left:22px;padding-right:22px}
+  .gshell .g-header-search{flex-basis:360px;width:360px}
+}
+@media(min-width:2560px){:root{--g-side-w:280px}.gshell .g-util,.gshell .g-content{max-width:2200px}}
+@media(min-width:3840px){:root{--g-side-w:320px}.gshell .g-util,.gshell .g-content{max-width:3000px}}
+@media(min-width:1920px) and (max-width:2559px){.gshell .g-util,.gshell .g-content{max-width:1760px}}
+
+/* Match the hospital shell's tablet and phone breakpoints. */
+@media(max-width:1100px){
+  .gshell .g-header-search{display:none}
+  .gshell .g-side{width:min(272px,86vw);box-shadow:var(--shadow-pop)}
+  .gshell .g-banner{gap:14px;padding-inline:16px}
+  .gshell .g-banner-spacer{flex:1}
+  .gshell .g-portal-pill{display:inline-flex}
+  .gshell .g-util,.gshell .g-content{padding-left:16px;padding-right:16px}
+}
+@media(max-width:640px){
+  :root{--g-banner-h:60px}
+  .gshell .g-banner{height:var(--g-banner-h);gap:8px;padding-inline:12px}
+  .gshell .g-portal-pill{display:none}
+  .gshell .g-burger,.gshell .g-bell{width:36px;height:36px}
+  .gshell .g-tools{gap:8px;margin-left:auto}
+  .gshell .g-prof{padding:2px;min-width:0;width:36px;height:36px}
+  .gshell .g-prof-avatar{width:30px;height:30px}
+  .gshell .g-prof-copy,.gshell .g-prof-chevron{display:none}
+  .gshell .lang{padding-inline:5px}
+  .gshell .lang select{max-width:72px}
+  .gshell .g-util,.gshell .g-content{padding-left:12px;padding-right:12px}
+  .gshell .g-content .ph{gap:10px;margin-bottom:16px}
+  .gshell .g-content .ph .actions{gap:6px}
+  .gshell .g-content .ph .actions>*{max-width:100%}
+}
+
+.gshell .leaflet-control-layers{border:1px solid var(--border);border-radius:10px;box-shadow:0 4px 14px rgba(15,42,55,.16);overflow:hidden}
+.gshell .leaflet-control-layers-expanded{padding:7px 10px;background:#fff;color:var(--text);font:500 12px/1.5 "Inter Variable",Inter,Arial,sans-serif}
+.gshell .leaflet-control-layers-base label{display:block;white-space:nowrap;padding:2px 0;cursor:pointer}
+.gshell .leaflet-control-layers input{accent-color:var(--teal);margin-right:5px}
+.gshell .leaflet-control-zoom{border:1px solid var(--border);border-radius:9px;overflow:hidden;box-shadow:0 4px 14px rgba(15,42,55,.16)}
+
+/* Use the portal mark in dialogs instead of the red 108 wave wordmark. */
+.gp-modal .gp-brand{display:flex;align-items:center;gap:11px;margin:-4px 0 10px;text-align:left;color:var(--text)}
+.gp-modal .gp-brand img{width:40px;height:40px;flex:none;border-radius:11px;background:#f2f9fb;object-fit:contain}
+.gp-modal .gp-brand span{display:flex;flex-direction:column;min-width:0}
+.gp-modal .gp-brand b{font-family:var(--font-head);font-size:19px;font-weight:800;line-height:1.1;letter-spacing:.04em}
+.gp-modal .gp-brand small{margin-top:1px;font-size:10.5px;font-weight:500;line-height:1.5;color:var(--muted)}
+
+/* Shared government dashboard type hierarchy, using the hospital fonts. */
+.gshell{--gov-font-body:"Inter Variable",Inter,Arial,sans-serif;--gov-font-heading:"Plus Jakarta Sans Variable","Plus Jakarta Sans","Inter Variable",Arial,sans-serif;font-family:var(--gov-font-body);font-weight:400}
+.gshell .g-content h1,.gshell .g-content h2,.gshell .g-content h3,.gshell .g-content .stat .v{font-family:var(--gov-font-heading)}
+.gshell .g-content .ph h1{font-size:24px;line-height:1.25;font-weight:700;letter-spacing:-.02em;color:#143445}
+.gshell .g-content .ph p{font-family:var(--gov-font-body);font-size:13.5px;line-height:1.5;font-weight:400;color:var(--muted)}
+.gshell .g-content .card-h h2,.gshell .g-content .card>h2{font-size:15px;line-height:1.35;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.gshell .g-content .stat{min-height:104px;padding:16px 18px;gap:14px;border-color:var(--border);box-shadow:0 1px 2px rgba(15,42,55,.05),0 4px 14px rgba(15,42,55,.05)}
+.gshell .g-content .stat .v{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.025em;color:var(--text)}
+.gshell .g-content .stat .v small{font-family:var(--gov-font-body);font-size:12.5px;font-weight:600;letter-spacing:0}
+.gshell .g-content .stat .l{font-family:var(--gov-font-body);font-size:12.5px;line-height:1.4;font-weight:500;color:var(--muted);margin-top:4px}
+@media(max-width:700px){.gshell .g-content .ph h1{font-size:20px}.gshell .g-content .stat .v{font-size:21px}.gshell .g-content .stat{padding:12px}}
+
+/* Cards use one font throughout; hierarchy comes from size and weight. */
+.gshell .g-content .card,.gshell .g-content .stat{font-family:var(--gov-font-body)}
+.gshell .g-content .card h2,.gshell .g-content .card h3,.gshell .g-content .card h4,.gshell .g-content .card .donut .mid b,.gshell .g-content .card .vital b,.gshell .g-content .stat .v{font-family:var(--gov-font-body)}
+.gshell .g-content .card h2{font-size:15px;font-weight:700;letter-spacing:0}
+.gshell .g-content .card p,.gshell .g-content .card li,.gshell .g-content .card td{font-family:inherit}
+.gshell .g-content .card .donut .mid b{font-weight:700}
+
+/* Account menu follows the hospital portal dropdown. */
+.gshell .g-prof{border:0;background:transparent;box-shadow:none!important;padding:3px 10px 3px 3px}
+.gshell .g-prof:hover,.gshell .g-prof.open{background:var(--bg)}
+.gshell .g-prof-avatar,.gshell .g-profile-avatar{display:grid;place-items:center;flex:none;border-radius:50%;background:linear-gradient(135deg,#2dd4bf,#0e9488);color:#fff;font-family:var(--gov-font-body);font-weight:700}
+.gshell .g-prof-avatar{width:34px;height:34px;font-size:11px}
+.gshell .g-profile-avatar{width:44px;height:44px;font-size:14px}
+.gshell .g-profile-menu{width:260px;padding:0;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-pop)}
+.gshell .g-profile-head{gap:12px;padding:16px;background:linear-gradient(135deg,var(--mint),#f2f9fb);border-bottom:1px solid var(--border)}
+.gshell .g-profile-head b{font-size:14px;font-weight:700}
+.gshell .g-profile-head small{font-size:12px}
+.gshell .g-profile-links{padding:6px 0 0}
+.gshell .g-profile-menu .g-profile-links a,.gshell .g-profile-menu .g-profile-logout{display:flex;align-items:center;gap:12px;padding:10px 16px;border-radius:0;font-size:13.5px;font-weight:500;color:var(--text-2)}
+.gshell .g-profile-menu .g-profile-links a>span:first-child{color:var(--teal)}
+.gshell .g-profile-menu .g-profile-links a:hover{background:#f2f9fa;color:var(--primary)}
+.gshell .g-profile-menu .g-profile-logout{margin-top:4px;border-top:1px solid var(--border);color:var(--emergency)}
+.gshell .g-profile-menu .g-profile-logout:hover{background:var(--danger-bg)}
+@media(max-width:640px){.gshell .g-prof{padding:2px;width:38px;height:38px}.gshell .g-prof-avatar{width:34px;height:34px}}
+
+/* Keep the sidebar branding on the same surface as the navigation. */
+.gshell .g-gov{background:transparent;border-bottom:1px solid rgba(255,255,255,.08);color:#fff}
+.gshell .g-gov b{color:#fff}
+.gshell .g-gov small{color:rgba(255,255,255,.72);opacity:1}
+.gshell .g-gov img{box-shadow:none;background:transparent}
+.gp-modal .gp-brand b{color:#006b6d}
+
+/* Keep the dialog logo row the same height and scale as the sidebar header. */
+.gshell .g-gov,.gp-modal .gp-brand{min-height:64px}
+.gshell .g-gov>a,.gp-modal .gp-brand{align-items:center}
+.gshell .g-gov img,.gp-modal .gp-brand img{width:40px;height:40px;object-fit:contain;flex:none}
+.gp-modal .gp-brand{margin:-8px 0 8px;padding:0}
+@media(max-width:640px){.gshell .g-gov{min-height:60px}}
+
+.gov-ref-auth .gov-operations-scene{background:#fffaf2}
+.gov-ref-auth .gov-operations-scene img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.35);transform-origin:40% 50%}
+@media(max-width:700px){.gov-ref-auth .gov-operations-scene{display:block;height:160px;margin-top:18px}}
+.gov-ref-auth .hero{justify-content:flex-start;padding:30px 36px 26px}
+.gov-ref-auth .hero h1{font-family:var(--font-head);font-size:clamp(29px,2.5vw,36px);line-height:1.12;font-weight:600;letter-spacing:-.02em}
+.gov-ref-auth .hero p{font-family:"Inter Variable",Inter,Arial,sans-serif;font-size:14px;line-height:1.5;margin-top:10px}
+.gov-ref-auth .gov-operations-scene{height:240px;margin-top:20px;box-shadow:none}
+@media(max-width:700px){.gov-ref-auth .hero{padding:24px}.gov-ref-auth .hero h1{font-size:26px}.gov-ref-auth .gov-operations-scene{height:160px;margin-top:18px}}
+@media(max-width:480px){.gov-ref-auth .hero h1{font-size:23px}}
+
+/* Larger login panel without changing its existing form styling. */
+.gov-ref-auth .auth-card.gov-ref-login{width:min(100%,500px);max-width:500px;min-height:430px;padding:36px 32px}
+@media(max-width:640px){.gov-ref-auth .auth-card.gov-ref-login{min-height:0;padding:26px 22px}}
+
+/* Spruha-inspired compact dashboard typography and card surfaces. */
+.gshell{--gov-font-body:Roboto,"Inter Variable",Arial,sans-serif;--gov-font-heading:Roboto,"Inter Variable",Arial,sans-serif;font-family:var(--gov-font-body);font-size:13px;line-height:1.45}
+.gshell .g-content h1,.gshell .g-content h2,.gshell .g-content h3,.gshell .g-content h4,.gshell .g-content .stat .v,.gshell .g-title b{font-family:var(--gov-font-heading)}
+.gshell .g-content .ph h1{font-size:clamp(18px,1.45vw,21px);font-weight:600;letter-spacing:0}
+.gshell .g-content .ph p{font-size:12.5px}
+.gshell .g-content .card,.gshell .g-content .stat{border:1px solid #e5e8ee;border-radius:6px;background:#fff;box-shadow:0 2px 8px rgba(24,39,75,.045)}
+.gshell .g-content .card{padding:18px 20px}
+.gshell .g-content .card-h{margin-bottom:15px}
+.gshell .g-content .card-h h2,.gshell .g-content .card>h2{font-size:14px;font-weight:600;letter-spacing:0}
+.gshell .g-content .stat{min-height:96px;padding:14px 16px;gap:12px}
+.gshell .g-content .stat .v{font-size:24px;font-weight:600;letter-spacing:-.01em}
+.gshell .g-content .stat .l{font-size:12px;font-weight:400;margin-top:3px}
+.gshell .g-content .card-h h2 .hic,.gshell .g-content .stat .si{border-radius:6px}
+.gshell .gn{font-size:13px;font-weight:500}
+.gshell .gn-sub a{font-size:12px}
+@media(max-width:700px){.gshell .g-content .ph h1{font-size:18px}.gshell .g-content .card{padding:15px}.gshell .g-content .stat{min-height:84px;padding:12px}.gshell .g-content .stat .v{font-size:20px}}
+

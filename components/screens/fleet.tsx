@@ -35,7 +35,7 @@ export function FleetMap() {
   return <Loaded q={q}>{({ d, points }) => (
     <>
       <FleetStats rows={d.rows} />
-      <Card title="Vehicle Positions" icon="location"><GovMap height={380} points={points} /></Card>
+      <Card title="Vehicle Positions" icon="location"><GovMap fleetOnly height={380} points={points} /></Card>
       <div className="mt"><Records title="Fleet" icon="ambulance" name="Ambulance fleet" rows={d.rows} cols={fleetCols(d)} href={ambulanceHref} /></div>
     </>
   )}</Loaded>;
@@ -55,7 +55,7 @@ function AmbulanceView({ id }: { id: string }) {
         <Details title="Vehicle" icon="ambulance" items={[["Vehicle number", text(a.data.registration_no)], ["AAMBU code", text(a.data.unique_vehicle_code)], ["Type", text(a.data.vehicle_type)], ["Operator", text(a.data.service_operator)], ["District", f.district(a.data.operating_district_id)], ["Base hospital", f.hospital(a.data.assigned_hospital_id)], ["Driver", a.data.driver_id ? <Link key="d" className="link" href={driverHref(a.data.driver_id)}>{f.person(a.data.driver_id)}</Link> : "—"]]} />
         <Details title="Current Status" icon="gps" items={[["Status", <Status key="s" v={label(a.status)} />], ["Current incident", trip ? <Link key="t" className="link" href={tripHref(trip)}>{caseCode(trip)}</Link> : "None"], ["Speed", gps?.data.speed_kmh != null ? `${gps.data.speed_kmh} km/h` : "Not reported"], ["Fuel", a.data.fuel_percent != null ? `${a.data.fuel_percent}%` : "Not reported"], ["Last updated", when(gps?.created_at ?? a.updated_at)]]} />
       </div>
-      <Card title="Position" icon="location" className="mt"><GovMap height={300} points={points} /></Card>
+      <Card title="Position" icon="location" className="mt"><GovMap fleetOnly height={300} points={points} /></Card>
       <div className="mt"><Records title="Health Checks" icon="success" name="Health checks" rows={checks} cols={[{ h: "Date", f: (c) => when(c.data.inspection_date, true) }, { h: "Inspected By", f: (c) => text(c.data.inspected_by) }, { h: "Faults", f: (c) => text(c.data.faults_or_work_required) }, statusCol((c: HealthCheck) => label(c.data.result), "Result")]} /></div>
     </>
   )}</Loaded>;
@@ -80,7 +80,7 @@ export function AddAmbulance() {
 }
 
 /* ---------- drivers ----------
-   The API has no driver list, so drivers are the people linked to a vehicle, a trip or a driver account.
+   Combine registered accounts with vehicle and trip references.
    Attendance is read per driver because attendance records do not name the driver. */
 type Driver = { id: string; name: string; mobile?: string; email?: string; vehicles: Ambulance[]; trips: Trip[]; shifts: Attendance[]; onDuty: boolean; hours: number };
 const worked = ({ data: d }: Attendance) => d.hours_worked ?? (d.checked_in_at && d.checked_out_at ? Math.max(0, (Date.parse(d.checked_out_at) - Date.parse(d.checked_in_at)) / 36e5) : 0);
@@ -91,12 +91,17 @@ const duty = (d: Driver) => d.onDuty ? "On Duty" : "Off Duty";
 const completed = (d: Driver) => d.trips.filter((t) => t.status === "completed").length;
 
 async function loadDrivers(only?: string) {
-  const [fleet, trips, staff] = await Promise.all([gov.fleet(), gov.incidents(), soft(gov.staff())]);
-  const ids = only ? [only] : [...new Set([...fleet.map((a) => a.data.driver_id), ...trips.map((t) => t.data.driver_id), ...staff.filter((s) => s.data.role === "driver").map((s) => s.id)].filter((x): x is string => !!x))];
+  const [fleet, trips, staff, accounts] = await Promise.all([gov.fleet(), gov.incidents(), soft(gov.staff()), gov.driverOverview()]);
+  const registered = new Map<string, typeof accounts[number]["data"]>();
+  for (const {data} of accounts) {
+    if (typeof data.driver_id === "string" && !registered.has(data.driver_id)) registered.set(data.driver_id, data);
+  }
+  const ids = only ? [only] : [...new Set([...registered.keys(), ...fleet.map((a) => a.data.driver_id), ...trips.map((t) => t.data.driver_id), ...staff.filter((s) => s.data.role?.toLowerCase() === "driver").map((s) => s.id)].filter((x): x is string => !!x))];
   const drivers = await Promise.all(ids.map(async (id): Promise<Driver> => {
-    const shifts = (await gov.driverAttendance(id)).sort((a, b) => b.created_at.localeCompare(a.created_at));
+    const shifts = (await soft(gov.driverAttendance(id))).sort((a, b) => b.created_at.localeCompare(a.created_at));
     const p = staff.find((s) => s.id === id)?.data;
-    return { id, name: (p && staffName(p)) || `Driver ${shortId(id)}`, mobile: p?.mobile, email: p?.email, vehicles: fleet.filter((a) => a.data.driver_id === id), trips: trips.filter((t) => t.data.driver_id === id), shifts, onDuty: shifts.some(isOn), hours: shifts.reduce((a, s) => a + worked(s), 0) };
+    const account = registered.get(id);
+    return { id, name: String(account?.full_name || account?.username || "") || (p && staffName(p)) || `Driver ${shortId(id)}`, mobile: p?.mobile, email: p?.email, vehicles: fleet.filter((a) => a.data.driver_id === id), trips: trips.filter((t) => t.data.driver_id === id), shifts, onDuty: shifts.some(isOn), hours: shifts.reduce((a, s) => a + worked(s), 0) };
   }));
   return { drivers, reg: names(fleet, (d) => d.registration_no) };
 }

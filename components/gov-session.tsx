@@ -1,4 +1,5 @@
 "use client";
+import {isGovAdminRole} from "@/lib/session";
 import { createContext, useContext, type ReactNode } from "react";
 import { attention, gov, useLoad, type Attention, type Me, type Staff } from "@/lib/gov-data";
 
@@ -16,5 +17,5 @@ export function GovSession({ children }: { children: ReactNode }) {
     return { ...profile, ...Object.fromEntries(Object.entries(me).filter(([, v]) => v != null)) } as Account;
   });
   const alerts = useLoad(attention, "", 60);
-  return <C.Provider value={{ me: account.data, isAdmin: account.data?.role === "government_admin", alerts: alerts.data, alertsError: alerts.error, reloadMe: account.reload }}>{children}</C.Provider>;
+  return <C.Provider value={{ me: account.data, isAdmin: isGovAdminRole(account.data?.role), alerts: alerts.data, alertsError: alerts.error, reloadMe: account.reload }}>{children}</C.Provider>;
 }

@@ -16,7 +16,7 @@ export default function ResetPage() {
     if (!token) return setErr("This page must be opened from the link in your reset email.");
     setErr(""); setBusy(true);
     try {
-      const r = await fetch("/api/session/reset-password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, new_password: p1 }) });
+      const r = await fetch("/api/session/password/reset", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token, new_password: p1 }) });
       if (r.ok) setDone(true);
       else setErr(r.status === 401 ? "This reset link has expired or has already been used. Request a new one." : "The password could not be changed. Please try again.");
     } catch { setErr("Could not reach the portal. Check your connection and try again."); }

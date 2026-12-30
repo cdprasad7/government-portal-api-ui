@@ -1,0 +1,1031 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/otp/request",
+    "crud": "C",
+    "consumers": "Citizen, driver, portals",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/otp/verify",
+    "crud": "C",
+    "consumers": "Citizen, portals",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "crud": "C",
+    "consumers": "Driver, hospital, 108, government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/refresh",
+    "crud": "C",
+    "consumers": "All",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/logout",
+    "crud": "U",
+    "consumers": "All",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/password/forgot",
+    "crud": "C",
+    "consumers": "Portals",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/password/reset",
+    "crud": "U",
+    "consumers": "Portals",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/me",
+    "crud": "R",
+    "consumers": "All",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/me",
+    "crud": "U",
+    "consumers": "All",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/roles",
+    "crud": "R",
+    "consumers": "Hospital, 108, government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/roles",
+    "crud": "C",
+    "consumers": "Hospital, government",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/roles/{id}",
+    "crud": "U",
+    "consumers": "Hospital, government",
+    "group": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/roles/{id}",
+    "crud": "D",
+    "consumers": "Hospital, government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/districts",
+    "crud": "R",
+    "consumers": "All",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/citizens/me/medical-profile",
+    "crud": "R",
+    "consumers": "Citizen",
+    "group": ""
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/citizens/me/medical-profile",
+    "crud": "C/U",
+    "consumers": "Citizen",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/citizens/me/emergency-contacts",
+    "crud": "R",
+    "consumers": "Citizen",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/citizens/me/emergency-contacts",
+    "crud": "C",
+    "consumers": "Citizen",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/citizens/me/emergency-contacts/{id}",
+    "crud": "U",
+    "consumers": "Citizen",
+    "group": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/citizens/me/emergency-contacts/{id}",
+    "crud": "D",
+    "consumers": "Citizen",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/citizens/me/abha/verify",
+    "crud": "C",
+    "consumers": "Citizen; schema gap",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/citizens/me/reports",
+    "crud": "R",
+    "consumers": "Citizen; schema gap",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/citizens/me/reports",
+    "crud": "C",
+    "consumers": "Citizen; schema gap",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/citizens/me/reports/{id}",
+    "crud": "R",
+    "consumers": "Citizen; schema gap",
+    "group": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/citizens/me/reports/{id}",
+    "crud": "D",
+    "consumers": "Citizen; schema gap",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/citizens/me/reminders",
+    "crud": "R",
+    "consumers": "Citizen; schema gap",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/citizens/me/reminders",
+    "crud": "C",
+    "consumers": "Citizen; schema gap",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/citizens/me/reminders/{id}",
+    "crud": "U",
+    "consumers": "Citizen; schema gap",
+    "group": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/citizens/me/reminders/{id}",
+    "crud": "D",
+    "consumers": "Citizen; schema gap",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips",
+    "crud": "C",
+    "consumers": "Citizen, 108, government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/trips",
+    "crud": "R",
+    "consumers": "All scoped",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/trips/{id}",
+    "crud": "R",
+    "consumers": "All scoped",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/trips/{id}",
+    "crud": "U",
+    "consumers": "108; controlled fields",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/cancel",
+    "crud": "U",
+    "consumers": "Citizen, 108",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/close",
+    "crud": "U",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/trips/{id}/stages",
+    "crud": "R",
+    "consumers": "All scoped",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/stages",
+    "crud": "C",
+    "consumers": "Driver, hospital, 108",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/trips/{id}/reassignments",
+    "crud": "R",
+    "consumers": "108, government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/reassignments",
+    "crud": "C",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/assign-ambulance",
+    "crud": "U",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/assign-hospital",
+    "crud": "U",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/calls",
+    "crud": "R",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/calls",
+    "crud": "C",
+    "consumers": "108/telephony",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/calls/{id}",
+    "crud": "R",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/calls/{id}",
+    "crud": "U",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/calls/{id}/callback",
+    "crud": "C",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ai-triage/sessions",
+    "crud": "R",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ai-triage/sessions",
+    "crud": "C",
+    "consumers": "108/AI integration",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ai-triage/sessions/{id}",
+    "crud": "R",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ai-triage/sessions/{id}/operator-decision",
+    "crud": "U",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/dispatch/eligible-ambulances",
+    "crud": "R",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/dispatch/eligible-hospitals",
+    "crud": "R",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/escalations",
+    "crud": "C",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/trips/{id}/escalations",
+    "crud": "R",
+    "consumers": "108, government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/onboarding/driver-applications",
+    "crud": "C",
+    "consumers": "Driver",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/onboarding/driver-applications/{id}",
+    "crud": "R",
+    "consumers": "Driver, government",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/onboarding/driver-applications/{id}",
+    "crud": "U",
+    "consumers": "Driver, government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/onboarding/driver-applications/{id}/submit",
+    "crud": "U",
+    "consumers": "Driver",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/onboarding/driver-applications/{id}/review",
+    "crud": "U",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/onboarding/ambulance-applications",
+    "crud": "C",
+    "consumers": "Driver/operator, government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/onboarding/ambulance-applications/{id}",
+    "crud": "R",
+    "consumers": "Driver, government",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/onboarding/ambulance-applications/{id}",
+    "crud": "U",
+    "consumers": "Driver, government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/onboarding/ambulance-applications/{id}/submit",
+    "crud": "U",
+    "consumers": "Driver",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/onboarding/ambulance-applications/{id}/review",
+    "crud": "U",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/onboarding/{type}/{id}/documents",
+    "crud": "C",
+    "consumers": "Driver, government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ambulances",
+    "crud": "R",
+    "consumers": "Driver, 108, government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ambulances",
+    "crud": "C",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ambulances/{id}",
+    "crud": "R",
+    "consumers": "Driver, 108, government",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/ambulances/{id}",
+    "crud": "U",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ambulances/{id}/health-checks",
+    "crud": "C",
+    "consumers": "Driver, government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ambulances/{id}/health-checks",
+    "crud": "R",
+    "consumers": "Driver, government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/drivers/me/attendance/check-in",
+    "crud": "C",
+    "consumers": "Driver",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/drivers/me/attendance/check-out",
+    "crud": "U",
+    "consumers": "Driver",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/drivers/{id}/attendance",
+    "crud": "R",
+    "consumers": "108, government",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/drivers/me/availability",
+    "crud": "U",
+    "consumers": "Driver",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/driver-response",
+    "crud": "U",
+    "consumers": "Driver",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/telemetry",
+    "crud": "C",
+    "consumers": "Driver device",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/trips/{id}/telemetry/latest",
+    "crud": "R",
+    "consumers": "Citizen, 108, hospital, government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/pickup",
+    "crud": "U",
+    "consumers": "Driver",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/arrive-pickup",
+    "crud": "U",
+    "consumers": "Driver",
+    "group": "Driver and fleet"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/hospital-arrival",
+    "crud": "U",
+    "consumers": "Driver",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/hospitals/applications",
+    "crud": "C",
+    "consumers": "Hospital",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/hospitals/applications/{id}",
+    "crud": "R",
+    "consumers": "Hospital, government",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/hospitals/applications/{id}",
+    "crud": "U",
+    "consumers": "Hospital, government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/hospitals/applications/{id}/review",
+    "crud": "U",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/hospitals",
+    "crud": "R",
+    "consumers": "All",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/hospitals",
+    "crud": "C",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/hospitals/{id}",
+    "crud": "R",
+    "consumers": "All",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/hospitals/{id}",
+    "crud": "U",
+    "consumers": "Hospital, government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/hospitals/{id}/beds",
+    "crud": "R",
+    "consumers": "Citizen, 108, hospital, government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/hospitals/{id}/beds",
+    "crud": "C",
+    "consumers": "Hospital",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/hospitals/{id}/beds/{bedId}",
+    "crud": "U",
+    "consumers": "Hospital",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/bed-reservations",
+    "crud": "C",
+    "consumers": "Hospital",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/bed-reservations/{reservationId}/release",
+    "crud": "U",
+    "consumers": "Hospital",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/hospitals/{id}/pre-alerts",
+    "crud": "R",
+    "consumers": "Hospital",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/pre-alerts",
+    "crud": "C",
+    "consumers": "108, driver",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/pre-alerts/{alertId}/response",
+    "crud": "U",
+    "consumers": "Hospital",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/vitals",
+    "crud": "C",
+    "consumers": "Driver, hospital",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/trips/{id}/vitals",
+    "crud": "R",
+    "consumers": "Driver, hospital",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/consultations",
+    "crud": "C",
+    "consumers": "Driver, hospital",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/trips/{id}/consultations/{consultationId}",
+    "crud": "U",
+    "consumers": "Driver, hospital",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/handover",
+    "crud": "C",
+    "consumers": "Hospital",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/trips/{id}/handover",
+    "crud": "R",
+    "consumers": "Driver, hospital, 108",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/admission",
+    "crud": "C",
+    "consumers": "Hospital; schema gap",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/trips/{id}/admission",
+    "crud": "U",
+    "consumers": "Hospital; schema gap",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{id}/discharge",
+    "crud": "U",
+    "consumers": "Hospital; schema gap",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/hospitals/{id}/staff",
+    "crud": "R",
+    "consumers": "Hospital",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/hospitals/{id}/staff",
+    "crud": "C",
+    "consumers": "Hospital",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/hospitals/{id}/staff/{userId}",
+    "crud": "U",
+    "consumers": "Hospital",
+    "group": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/hospitals/{id}/staff/{userId}",
+    "crud": "D",
+    "consumers": "Hospital",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/government/dashboard",
+    "crud": "R",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/government/incidents",
+    "crud": "R",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/government/fleet-map",
+    "crud": "R",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/government/hospital-capacity",
+    "crud": "R",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/government/driver-performance",
+    "crud": "R",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/government/reports",
+    "crud": "R",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/government/reports",
+    "crud": "C",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/government/reports/{id}",
+    "crud": "R",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/government/reports/{id}/export",
+    "crud": "R",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/government/audit-logs",
+    "crud": "R",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/government/access-logs",
+    "crud": "R",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/government/staff",
+    "crud": "R",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/government/staff",
+    "crud": "C",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/government/staff/{id}",
+    "crud": "U",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/government/staff/{id}",
+    "crud": "D",
+    "consumers": "Government",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/shifts",
+    "crud": "R",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/shifts",
+    "crud": "C",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/shifts/{id}",
+    "crud": "U",
+    "consumers": "108",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/system-config",
+    "crud": "R",
+    "consumers": "108, government",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/system-config/{key}",
+    "crud": "U",
+    "consumers": "Government authorized",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/notifications",
+    "crud": "R",
+    "consumers": "All scoped; schema gap",
+    "group": ""
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/notifications/{id}/read",
+    "crud": "U",
+    "consumers": "All scoped; schema gap",
+    "group": ""
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/support-requests",
+    "crud": "C",
+    "consumers": "Driver, hospital, 108; schema gap",
+    "group": ""
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/hospitals/applications",
+    "crud": "R",
+    "consumers": "Government",
+    "group": "Portal completion"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/onboarding/ambulance-applications",
+    "crud": "R",
+    "consumers": "Government",
+    "group": "Portal completion"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/onboarding/driver-applications",
+    "crud": "R",
+    "consumers": "Government",
+    "group": "Portal completion"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/hospitals/{hospital_id}/patients",
+    "crud": "R",
+    "consumers": "Hospital",
+    "group": "Portal completion"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/hospitals/{hospital_id}/care-team",
+    "crud": "R",
+    "consumers": "Hospital",
+    "group": "Portal completion"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{trip_id}/care-team",
+    "crud": "C",
+    "consumers": "Hospital",
+    "group": "Portal completion"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/trips/{trip_id}/bed-transfer",
+    "crud": "C",
+    "consumers": "Hospital",
+    "group": "Portal completion"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/control-room/staff",
+    "crud": "R",
+    "consumers": "108",
+    "group": "Portal completion"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/hospitals/{hospital_id}/reports",
+    "crud": "R",
+    "consumers": "Hospital",
+    "group": "Portal completion"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/hospitals/{hospital_id}/reports",
+    "crud": "C",
+    "consumers": "Hospital",
+    "group": "Portal completion"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/hospitals/{hospital_id}/reports/{report_id}/export",
+    "crud": "R",
+    "consumers": "Hospital",
+    "group": "Portal completion"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/control-room/reports",
+    "crud": "R",
+    "consumers": "108",
+    "group": "Portal completion"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/control-room/reports",
+    "crud": "C",
+    "consumers": "108",
+    "group": "Portal completion"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/control-room/reports/{report_id}/export",
+    "crud": "R",
+    "consumers": "108",
+    "group": "Portal completion"
+  }
+]
