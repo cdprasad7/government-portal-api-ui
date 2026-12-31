@@ -94,7 +94,7 @@ export function DataTable({ head, rows, title, compact, pageSize = 10 }: { head:
           </div>
         </div>
       )}
-      <div className="tablewrap"><table><thead><tr>{head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
+      <div className="tablewrap"><table><thead><tr>{head.map((h, i) => <th key={i} scope="col">{typeof h === "string" ? tr(h) : h}</th>)}</tr></thead>
         <tbody>{shown.length ? shown.map((i) => <tr key={i}>{rows[i].map((c, j) => <td key={j}>{c}</td>)}</tr>)
           : <tr><td colSpan={head.length} className="dt-empty"><PageArt icon="records" />{tr("No matching records")}</td></tr>}</tbody></table></div>
       {!compact && (

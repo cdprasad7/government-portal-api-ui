@@ -1,3 +1,4 @@
+import { LocalLabel } from "./i18n";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
 import { PageArt } from "./art";
@@ -23,7 +24,7 @@ export function Logo({ sub = "Government Portal", href = "/dashboard" }: { sub?:
 type Variant = "primary" | "teal" | "danger" | "outline" | "outline-red" | "green";
 export function Btn({ href, variant = "primary", size, icon, block, children, ...rest }: { href?: string; variant?: Variant; size?: "sm"; icon?: string; block?: boolean; children: ReactNode } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const cls = `btn btn-${variant}${size ? " btn-sm" : ""}${block ? " btn-block" : ""}`;
-  const inner = <>{icon && <Icon name={icon} size={size ? 15 : 18} />}{children}</>;
+  const inner = <>{icon && <Icon name={icon} size={size ? 15 : 18} />}<LocalLabel>{children}</LocalLabel></>;
   if (href) return <Link href={href} className={cls}>{inner}</Link>;
   return <button type="button" className={cls} {...rest}>{inner}</button>;
 }
@@ -38,7 +39,7 @@ export function PageHead({ title, sub, icon, actions, crumbs, tone = "var(--teal
       {crumbs && <nav className="crumbs" aria-label="Breadcrumb">{crumbs.map(([l, h], i) => <span key={l}>{h ? <Link href={h}>{l}</Link> : l}{i < crumbs.length - 1 && " / "}</span>)}</nav>}
       <header className="ph">
         {icon && <div className="ico" style={{ ["--tone" as string]: tone }}><Icon name={icon} size={24} /></div>}
-        <div className="ph-t"><h1>{title}</h1>{sub && <p>{sub}</p>}</div>
+        <div className="ph-t"><h1><LocalLabel>{title}</LocalLabel></h1>{sub && <p><LocalLabel>{sub}</LocalLabel></p>}</div>
         {actions && <div className="actions">{actions}</div>}
         <PageArt icon={icon ?? "hospital"} className="ph-art" />
       </header>
@@ -48,7 +49,7 @@ export function PageHead({ title, sub, icon, actions, crumbs, tone = "var(--teal
 export function Card({ title, icon, action, children, className = "", style }: { title?: string; icon?: string; action?: ReactNode; children: ReactNode; className?: string; style?: CSSProperties }) {
   return (
     <section className={`card ${className}`} style={style}>
-      {title && <div className="card-h"><h2>{icon && <span className="hic"><Icon name={icon} size={16} /></span>}{title}</h2>{action}</div>}
+      {title && <div className="card-h"><h2>{icon && <span className="hic"><Icon name={icon} size={16} /></span>}<LocalLabel>{title}</LocalLabel></h2>{action}</div>}
       {children}
     </section>
   );
@@ -57,7 +58,7 @@ export function Stat({ icon, value, label, delta, tone = "teal" }: { icon: strin
   return (
     <div className={`stat tone-${tone}`}>
       <div className="si"><Icon name={icon} size={24} /></div>
-      <div><div className="v">{value}</div><div className="l">{label}</div>{delta && <div className="d">{delta}</div>}</div>
+      <div><div className="v">{value}</div><div className="l"><LocalLabel>{label}</LocalLabel></div>{delta && <div className="d">{delta}</div>}</div>
     </div>
   );
 }
@@ -81,7 +82,7 @@ export function Ward({ code }: { code: string }) {
 
 /* ---------- forms ---------- */
 export function Field({ label, req, help, children, id }: { label: string; req?: boolean; help?: string; children: ReactNode; id?: string }) {
-  return <div className="field"><label htmlFor={id}>{label}{req && <span className="req"> *</span>}</label>{children}{help && <span className="help">{help}</span>}</div>;
+  return <div className="field"><label htmlFor={id}><LocalLabel>{label}</LocalLabel>{req && <span className="req"> *</span>}</label>{children}{help && <span className="help">{help}</span>}</div>;
 }
 export function Input({ label, req, help, icon, trail, ...p }: { label?: string; req?: boolean; help?: string; icon?: string; trail?: ReactNode } & InputHTMLAttributes<HTMLInputElement>) {
   const id = p.id ?? (label ? label.toLowerCase().replace(/[^a-z0-9]+/g, "-") : undefined);
@@ -99,7 +100,7 @@ export function TextArea({ label, req, ...p }: { label: string; req?: boolean } 
 }
 export function Check({ children, ...p }: { children: ReactNode } & InputHTMLAttributes<HTMLInputElement>) { return <label className="check"><input type="checkbox" {...p} />{children}</label>; }
 export function Toggle({ label, ...p }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
-  return <label className="row between" style={{ fontSize: "var(--fs-md)", padding: "6px 0" }}><span>{label}</span><span className="toggle"><input type="checkbox" role="switch" {...p} /><span /></span></label>;
+  return <label className="row between" style={{ fontSize: "var(--fs-md)", padding: "6px 0" }}><span><LocalLabel>{label}</LocalLabel></span><span className="toggle"><input type="checkbox" role="switch" {...p} /><span /></span></label>;
 }
 export function SearchBar({ placeholder = "Search…", ...p }: { placeholder?: string } & InputHTMLAttributes<HTMLInputElement>) {
   return <div className="searchbar"><span className="lead"><Icon name="search" size={17} /></span><input className="input" type="search" aria-label={placeholder} placeholder={placeholder} {...p} /></div>;
@@ -126,5 +127,5 @@ export function Callout({ tone, icon, children }: { tone: "red" | "green" | "amb
   return <div className={`callout ${tone}`} role={tone === "red" ? "alert" : "status"}>{icon && <Icon name={icon} size={20} color={c} />}<div>{children}</div></div>;
 }
 export function Vital({ label, value, unit, tone }: { label: string; value: ReactNode; unit: string; tone?: string }) {
-  return <div className="vital"><span>{label}</span><b style={tone ? { color: tone } : undefined}>{value}</b><span>{unit}</span></div>;
+  return <div className="vital"><span><LocalLabel>{label}</LocalLabel></span><b style={tone ? { color: tone } : undefined}>{value}</b><span>{unit}</span></div>;
 }

@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon, Logo } from "./ui";
-import { LanguageSelect } from "./i18n";
+import { LanguageSelect, useLang } from "./i18n";
 import { useTheme } from "./theme";
 import { useDialog } from "./gov-popups";
 import { useSession } from "./gov-session";
@@ -14,6 +14,7 @@ import { cookie, label } from "@/lib/gov-data";
 import { BRAND } from "@/lib/brand";
 
 export function GovShell({ children }: { children: ReactNode }) {
+  const { tr } = useLang();
   const path = usePathname();
   const router = useRouter();
   const dialog = useDialog();
@@ -90,34 +91,34 @@ export function GovShell({ children }: { children: ReactNode }) {
           {GOV_NAV.map((n) => {
             const color = { ["--nc" as string]: n.color };
             if (!n.children) return (
-              <Link key={n.label} href={n.href!} title={n.label} style={color} className={`nav${on(n.href) ? " active" : ""}`} aria-current={on(n.href) ? "page" : undefined}><span className="ni"><Icon name={n.icon} size={17} /></span><span className="nl">{n.label}</span></Link>
+              <Link key={n.label} href={n.href!} title={tr(n.label)} style={color} className={`nav${on(n.href) ? " active" : ""}`} aria-current={on(n.href) ? "page" : undefined}><span className="ni"><Icon name={n.icon} size={17} /></span><span className="nl">{tr(n.label)}</span></Link>
             );
             const open = openG === n.label;
             return (
               <div key={n.label}>
-                <button type="button" className={`nav${grp?.label === n.label ? " in-group" : ""}`} style={color} title={n.label} aria-expanded={collapsed ? flyout?.label === n.label : open} onMouseEnter={(e) => showFlyout(n.label, e.currentTarget)} onMouseLeave={closeFlyoutSoon} onFocus={(e) => showFlyout(n.label, e.currentTarget)} onClick={(e) => { if (collapsed && window.matchMedia("(min-width:1101px)").matches) { showFlyout(n.label, e.currentTarget); return; } setOpenG(open ? null : n.label); }}>
-                  <span className="ni"><Icon name={n.icon} size={17} /></span><span className="nl">{n.label}</span>
+                <button type="button" className={`nav${grp?.label === n.label ? " in-group" : ""}`} style={color} title={tr(n.label)} aria-expanded={collapsed ? flyout?.label === n.label : open} onMouseEnter={(e) => showFlyout(n.label, e.currentTarget)} onMouseLeave={closeFlyoutSoon} onFocus={(e) => showFlyout(n.label, e.currentTarget)} onClick={(e) => { if (collapsed && window.matchMedia("(min-width:1101px)").matches) { showFlyout(n.label, e.currentTarget); return; } setOpenG(open ? null : n.label); }}>
+                  <span className="ni"><Icon name={n.icon} size={17} /></span><span className="nl">{tr(n.label)}</span>
                   <svg className="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 6 6 6-6 6" /></svg>
                 </button>
-                {open && <div className="nav-sub">{pages(n)!.map((c) => <Link key={c.href} href={c.href} className={on(c.href) ? "on" : ""} aria-current={on(c.href) ? "page" : undefined}>{c.label}</Link>)}</div>}
+                {open && <div className="nav-sub">{pages(n)!.map((c) => <Link key={c.href} href={c.href} className={on(c.href) ? "on" : ""} aria-current={on(c.href) ? "page" : undefined}>{tr(c.label)}</Link>)}</div>}
               </div>
             );
           })}
         </nav>
         <div className="sb-foot">
-          <button type="button" className="nav logout" title="Logout" onClick={logout}><span className="ni"><Icon name="logout" size={17} /></span><span className="nl">Logout</span></button>
+          <button type="button" className="nav logout" title="Logout" onClick={logout}><span className="ni"><Icon name="logout" size={17} /></span><span className="nl">{tr("Logout")}</span></button>
           <div className="sb-hosp" title={name}><span className="av">{initials}</span><div><b>{name}</b><span>{role}</span></div></div>
         </div>
       </aside>
       {flyout && collapsed && typeof document !== "undefined" && createPortal(
         <nav className="g-flyout" aria-label={`${flyout.label} pages`} style={{ top: flyout.top }} onMouseEnter={cancelFlyoutClose} onMouseLeave={closeFlyoutSoon}>
-          <strong>{flyout.label}</strong>
-          {pages(GOV_NAV.find((n) => n.label === flyout.label)!)?.map((c) => <Link key={c.href} href={c.href} className={on(c.href) ? "on" : ""} aria-current={on(c.href) ? "page" : undefined} onClick={() => setFlyout(null)}>{c.label}</Link>)}
+          <strong>{tr(flyout.label)}</strong>
+          {pages(GOV_NAV.find((n) => n.label === flyout.label)!)?.map((c) => <Link key={c.href} href={c.href} className={on(c.href) ? "on" : ""} aria-current={on(c.href) ? "page" : undefined} onClick={() => setFlyout(null)}>{tr(c.label)}</Link>)}
         </nav>, document.body)}
 
       <header className="header" ref={pr}>
         <button type="button" className="hbtn" aria-label="Toggle menu" aria-expanded={menu || !collapsed} onClick={toggleMenu}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M4 7h16M4 12h10M4 17h16" /></svg></button>
-        <form className="hsearch" role="search" onSubmit={(e) => { e.preventDefault(); const term = String(new FormData(e.currentTarget).get("q")).trim(); if (term) router.push(`/search?q=${encodeURIComponent(term)}`); }}><span className="lead"><Icon name="search" size={16} /></span><input type="search" name="q" aria-label="Search government portal" placeholder="Search incidents, ambulances, hospitals…" /></form>
+        <form className="hsearch" role="search" onSubmit={(e) => { e.preventDefault(); const term = String(new FormData(e.currentTarget).get("q")).trim(); if (term) router.push(`/search?q=${encodeURIComponent(term)}`); }}><span className="lead"><Icon name="search" size={16} /></span><input type="search" name="q" aria-label="Search government portal" placeholder={tr("Search incidents, ambulances, hospitals…")} /></form>
         <div className="spacer" />
         <div className="pill hosp"><Icon name="security" size={16} /><span>{BRAND.bannerTitle}</span></div>
         <div className="dd">
@@ -143,7 +144,7 @@ export function GovShell({ children }: { children: ReactNode }) {
             </ul>
             <label className="g-theme">Appearance<select className="select" value={theme} onChange={(e) => setTheme(e.target.value as typeof theme)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
             <div className="dd-sep" />
-            <button type="button" className="dd-link danger" onClick={() => { setProf(false); logout(); }}><Icon name="logout" size={16} />Logout</button>
+            <button type="button" className="dd-link danger" onClick={() => { setProf(false); logout(); }}><Icon name="logout" size={16} />{tr("Logout")}</button>
           </div>}
         </div>
       </header>
@@ -151,8 +152,8 @@ export function GovShell({ children }: { children: ReactNode }) {
       <div className="stage"><main id="content" className="main" tabIndex={-1}>
         <nav className="portal-crumbs" aria-label="Breadcrumb">
           <Link href="/dashboard" aria-label="Dashboard"><Icon name="dashboard" size={15} /></Link>
-          {grp && <><span aria-hidden="true">›</span><span>{grp.label}</span></>}
-          <span aria-hidden="true">›</span><span aria-current="page">{cur ?? path.split("/").filter(Boolean).at(-1)?.replaceAll("-", " ")}</span>
+          {grp && <><span aria-hidden="true">›</span><span>{tr(grp.label)}</span></>}
+          <span aria-hidden="true">›</span><span aria-current="page">{cur ? tr(cur) : path.split("/").filter(Boolean).at(-1)?.replaceAll("-", " ")}</span>
         </nav>
         {children}
       </main></div>

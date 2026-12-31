@@ -1,15 +1,12 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 
-/* Indian-language support for the portal chrome (navigation, header, footer, table controls).
-   Add more strings to D below: key = English text, value = translations in LANGS order (after English). */
-export const LANGS = [
-  { code: "en", name: "English" }, { code: "hi", name: "हिन्दी" }, { code: "mr", name: "मराठी" }, { code: "bn", name: "বাংলা" },
-  { code: "ta", name: "தமிழ்" }, { code: "te", name: "తెలుగు" }, { code: "gu", name: "ગુજરાતી" }, { code: "kn", name: "ಕನ್ನಡ" },
-  { code: "ml", name: "മലയാളം" }, { code: "pa", name: "ਪੰਜਾਬੀ" },
-] as const;
+import config from "../languages.json";
+export const LANGS = config.languages;
 export type LangCode = (typeof LANGS)[number]["code"];
+// Legacy translations are indexed by this fixed order, independent of menu order.
 const ORDER = ["hi", "mr", "bn", "ta", "te", "gu", "kn", "ml", "pa"];
+const extra: Record<string, Record<string, string>> = config.labels;
 
 const D: Record<string, string[]> = {
   "Dashboard": ["डैशबोर्ड", "डॅशबोर्ड", "ড্যাশবোর্ড", "டாஷ்போர்டு", "డాష్‌బోర్డ్", "ડેશબોર્ડ", "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್", "ഡാഷ്ബോർഡ്", "ਡੈਸ਼ਬੋਰਡ"],
@@ -54,25 +51,259 @@ const D: Record<string, string[]> = {
   "All systems operational": ["सभी सिस्टम चालू हैं", "सर्व सिस्टम कार्यरत", "সব সিস্টেম চালু", "அனைத்து அமைப்புகளும் இயங்குகின்றன", "అన్ని సిస్టమ్‌లు పనిచేస్తున్నాయి", "બધી સિસ્ટમ ચાલુ છે", "ಎಲ್ಲಾ ವ್ಯವಸ್ಥೆಗಳು ಕಾರ್ಯನಿರತ", "എല്ലാ സിസ്റ്റങ്ങളും പ്രവർത്തനക്ഷമം", "ਸਾਰੇ ਸਿਸਟਮ ਚਾਲੂ ਹਨ"],
   "Emergency helpline": ["आपातकालीन हेल्पलाइन", "आपत्कालीन हेल्पलाइन", "জরুরি হেল্পলাইন", "அவசர உதவி எண்", "అత్యవసర హెల్ప్‌లైన్", "કટોકટી હેલ્પલાઇન", "ತುರ್ತು ಸಹಾಯವಾಣಿ", "അടിയന്തര ഹെൽപ്പ്‌ലൈൻ", "ਐਮਰਜੈਂਸੀ ਹੈਲਪਲਾਈਨ"],
   "Visit aambu.in": ["aambu.in पर जाएं", "aambu.in ला भेट द्या", "aambu.in দেখুন", "aambu.in ஐப் பார்க்கவும்", "aambu.in సందర్శించండి", "aambu.in ની મુલાકાત લો", "aambu.in ಗೆ ಭೇಟಿ ನೀಡಿ", "aambu.in സന്ദർശിക്കുക", "aambu.in ਤੇ ਜਾਓ"],
+  "Roles & Permissions": ["भूमिकाएँ और अनुमतियाँ", "भूमिका आणि परवानग्या"],
+  "Emergency Operations": ["आपातकालीन संचालन", "आपत्कालीन कामकाज"],
+  "Live Operations": ["लाइव संचालन", "थेट कामकाज"],
+  "Emergency Incidents": ["आपातकालीन घटनाएँ", "आपत्कालीन घटना"],
+  "Create Incident": ["घटना दर्ज करें", "घटनेची नोंद करा"],
+  "Alerts & Notifications": ["अलर्ट और सूचनाएँ", "इशारे आणि सूचना"],
+  "Capacity Dashboard": ["क्षमता डैशबोर्ड", "क्षमता डॅशबोर्ड"],
+  "Registered Hospitals": ["पंजीकृत अस्पताल", "नोंदणीकृत रुग्णालये"],
+  "Add New Hospital": ["नया अस्पताल जोड़ें", "नवीन रुग्णालय जोडा"],
+  "Hospital Approvals": ["अस्पताल अनुमोदन", "रुग्णालय मंजुरी"],
+  "Fleet Status & Map": ["बेड़े की स्थिति और नक्शा", "ताफ्याची स्थिती आणि नकाशा"],
+  "Ambulance Registrations": ["एम्बुलेंस पंजीकरण", "रुग्णवाहिका नोंदणी"],
+  "Add New Ambulance": ["नई एम्बुलेंस जोड़ें", "नवीन रुग्णवाहिका जोडा"],
+  "Ambulance Approvals": ["एम्बुलेंस अनुमोदन", "रुग्णवाहिका मंजुरी"],
+  "Driver Approvals": ["चालक अनुमोदन", "चालक मंजुरी"],
+  "Driver Overview": ["चालक विवरण", "चालक आढावा"],
+  "Driver Attendance": ["चालक उपस्थिति", "चालक उपस्थिती"],
+  "Driver Performance": ["चालक प्रदर्शन", "चालक कामगिरी"],
+  "Analytics & Reports": ["विश्लेषण और रिपोर्ट", "विश्लेषण आणि अहवाल"],
+  "Analytics Dashboard": ["विश्लेषण डैशबोर्ड", "विश्लेषण डॅशबोर्ड"],
+  "Reports & Export": ["रिपोर्ट और निर्यात", "अहवाल आणि निर्यात"],
+  "Report Configuration": ["रिपोर्ट सेटिंग्स", "अहवाल सेटिंग्ज"],
+  "Government Administration": ["सरकारी प्रशासन", "शासकीय प्रशासन"],
+  "Government Staff": ["सरकारी कर्मचारी", "शासकीय कर्मचारी"],
+  "Add Government Staff": ["सरकारी कर्मचारी जोड़ें", "शासकीय कर्मचारी जोडा"],
+  "Profile & Application": ["प्रोफ़ाइल और आवेदन", "प्रोफाइल आणि अर्ज"],
+  "System Settings": ["सिस्टम सेटिंग्स", "प्रणाली सेटिंग्ज"],
+  "Audit Logs": ["ऑडिट लॉग", "लेखापरीक्षण नोंदी"],
+  "Access Logs": ["प्रवेश लॉग", "प्रवेश नोंदी"],
+  "Case Management": ["मामला प्रबंधन", "प्रकरण व्यवस्थापन"],
+  "Resources": ["संसाधन", "संसाधने"],
+  "Ambulance Management": ["एम्बुलेंस प्रबंधन", "रुग्णवाहिका व्यवस्थापन"],
+  "Live Fleet Map": ["लाइव बेड़ा नक्शा", "ताफ्याचा थेट नकाशा"],
+  "Hospital Management": ["अस्पताल प्रबंधन", "रुग्णालय व्यवस्थापन"],
+  "Staff & Shift Roster": ["कर्मचारी और ड्यूटी सूची", "कर्मचारी आणि पाळी यादी"],
+  "Insights & Admin": ["विश्लेषण और प्रशासन", "विश्लेषण आणि प्रशासन"],
+  "Account Settings": ["खाता सेटिंग्स", "खाते सेटिंग्ज"],
+  "AI Call Setup": ["एआई कॉल सेटअप", "एआय कॉल सेटअप"],
+  "AI Call Routing": ["एआई कॉल रूटिंग", "एआय कॉल रूटिंग"],
+  "Control Room Operations": ["नियंत्रण कक्ष संचालन", "नियंत्रण कक्ष कामकाज"],
+  "Total Beds": ["कुल बिस्तर", "एकूण खाटा"],
+  "Available Beds": ["उपलब्ध बिस्तर", "उपलब्ध खाटा"],
+  "Active Alerts": ["सक्रिय अलर्ट", "सक्रिय इशारे"],
+  "Ambulances En Route": ["रास्ते में एम्बुलेंस", "मार्गावरील रुग्णवाहिका"],
+  "View Alerts": ["अलर्ट देखें", "इशारे पहा"],
+  "Manage Beds": ["बिस्तर प्रबंधन", "खाटांचे व्यवस्थापन"],
+  "Review Pre-Alerts": ["पूर्व सूचनाएँ देखें", "पूर्वसूचना पहा"],
+  "Bed Readiness": ["बिस्तरों की तैयारी", "खाटांची तयारी"],
+  "Reserve Bed": ["बिस्तर आरक्षित करें", "खाट आरक्षित करा"],
+  "Emergency Alerts (Live)": ["आपातकालीन अलर्ट (लाइव)", "आपत्कालीन इशारे (थेट)"],
+  "Bed Capacity Overview": ["बिस्तर क्षमता का विवरण", "खाटांच्या क्षमतेचा आढावा"],
+  "Recent Activity": ["हाल की गतिविधियाँ", "अलीकडील हालचाली"],
+  "Bed Availability by Department": ["विभागवार उपलब्ध बिस्तर", "विभागनिहाय उपलब्ध खाटा"],
+  "Quick Actions": ["त्वरित कार्य", "जलद कृती"],
+  "Live emergency, bed and ambulance overview": ["आपात स्थिति, बिस्तर और एम्बुलेंस की वर्तमान स्थिति", "आपत्कालीन सेवा, खाटा आणि रुग्णवाहिकांचा आढावा"],
+  "View All": ["सभी देखें", "सर्व पहा"],
+  "Details": ["विवरण", "तपशील"],
+  "View History": ["इतिहास देखें", "इतिहास पहा"],
+  "View Calls": ["कॉल देखें", "कॉल पहा"],
+  "Fleet Readiness": ["बेड़े की तैयारी", "ताफ्याची तयारी"],
+  "Open Fleet Map": ["बेड़े का नक्शा खोलें", "ताफ्याचा नकाशा उघडा"],
+  "Active Cases": ["सक्रिय मामले", "सक्रिय प्रकरणे"],
+  "Available Ambulances": ["उपलब्ध एम्बुलेंस", "उपलब्ध रुग्णवाहिका"],
+  "Approved Hospitals": ["अनुमोदित अस्पताल", "मंजूर रुग्णालये"],
+  "Completed Cases": ["पूर्ण मामले", "पूर्ण प्रकरणे"],
+  "Live Operational Status": ["वर्तमान संचालन स्थिति", "कामकाजाची सद्यस्थिती"],
+  "Incoming Calls Trend": ["आने वाली कॉल का रुझान", "येणाऱ्या कॉलचा कल"],
+  "Emergency Cases by Type": ["प्रकार के अनुसार आपात मामले", "प्रकारानुसार आपत्कालीन प्रकरणे"],
+  "Hospital Bed Availability": ["अस्पताल में उपलब्ध बिस्तर", "रुग्णालयातील उपलब्ध खाटा"],
+  "Recent Emergency Cases": ["हाल के आपात मामले", "अलीकडील आपत्कालीन प्रकरणे"],
+  "Live Ambulance Tracking": ["एम्बुलेंस की लाइव स्थिति", "रुग्णवाहिकेचे थेट स्थान"],
+  "Hospital Readiness": ["अस्पताल की तैयारी", "रुग्णालयाची तयारी"],
+  "View Capacity": ["क्षमता देखें", "क्षमता पहा"],
+  "Live Emergency Map": ["लाइव आपातकालीन नक्शा", "थेट आपत्कालीन नकाशा"],
+  "Fleet Status": ["बेड़े की स्थिति", "ताफ्याची स्थिती"],
+  "Recent Emergency Incidents": ["हाल की आपात घटनाएँ", "अलीकडील आपत्कालीन घटना"],
+  "Needs Attention": ["ध्यान दें", "लक्ष द्या"],
+  "Appearance": ["दिखावट", "स्वरूप"],
+  "Appearance and Language": ["दिखावट और भाषा", "स्वरूप आणि भाषा"],
+  "Profile Settings": ["प्रोफ़ाइल सेटिंग्स", "प्रोफाइल सेटिंग्ज"],
+  "Account Security": ["खाते की सुरक्षा", "खात्याची सुरक्षा"],
+  "Notifications & Preferences": ["सूचनाएँ और प्राथमिकताएँ", "सूचना आणि प्राधान्ये"],
+  "Save Preferences": ["प्राथमिकताएँ सहेजें", "प्राधान्ये जतन करा"],
+  "Default Dashboard View": ["डिफ़ॉल्ट डैशबोर्ड", "मूलभूत डॅशबोर्ड"],
+  "Ambulance Pre-Alert": ["एम्बुलेंस पूर्व सूचना", "रुग्णवाहिका पूर्वसूचना"],
+  "Patient Handover Updates": ["मरीज़ हस्तांतरण की जानकारी", "रुग्ण हस्तांतरणाची माहिती"],
+  "Bed Availability Alerts": ["बिस्तर उपलब्धता अलर्ट", "खाट उपलब्धतेच्या सूचना"],
+  "System & Maintenance Notices": ["सिस्टम और रखरखाव सूचनाएँ", "प्रणाली आणि देखभाल सूचना"],
+  "Save": ["सहेजें", "जतन करा"],
+  "Cancel": ["रद्द करें", "रद्द करा"],
+  "Refresh": ["ताज़ा करें", "रीफ्रेश करा"],
+  "Approve": ["मंज़ूर करें", "मंजूर करा"],
+  "Reject": ["अस्वीकार करें", "नाकारा"],
+  "Query": ["पूछताछ", "चौकशी"],
+  "Status": ["स्थिति", "स्थिती"],
+  "Patient": ["मरीज़", "रुग्ण"],
+  "Hospital": ["अस्पताल", "रुग्णालय"],
+  "Ambulance": ["एम्बुलेंस", "रुग्णवाहिका"],
+  "District": ["जिला", "जिल्हा"],
+  "Action": ["कार्य", "कृती"],
+  "Actions": ["कार्य", "कृती"],
+  "Name": ["नाम", "नाव"],
+  "Priority": ["प्राथमिकता", "प्राधान्य"],
+  "Summary": ["सारांश", "सारांश"],
+  "Search cases, calls, ambulances…": ["मामले, कॉल, एम्बुलेंस खोजें…", "प्रकरणे, कॉल, रुग्णवाहिका शोधा…"],
+  "Search incidents, ambulances, hospitals…": ["घटनाएँ, एम्बुलेंस, अस्पताल खोजें…", "घटना, रुग्णवाहिका, रुग्णालये शोधा…"],
+  "Hospital Staff Login": ["अस्पताल कर्मचारी लॉगिन", "रुग्णालय कर्मचारी लॉगिन", "হাসপাতাল কর্মী লগইন", "மருத்துவமனை ஊழியர் உள்நுழைவு", "ఆసుపత్రి సిబ్బంది లాగిన్", "હોસ્પિટલ કર્મચારી લૉગિન", "ಆಸ್ಪತ್ರೆ ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್", "ആശുപത്രി ജീവനക്കാരുടെ ലോഗിൻ", "ਹਸਪਤਾਲ ਸਟਾਫ ਲਾਗਇਨ"],
+  "Government Staff Login": ["सरकारी कर्मचारी लॉगिन", "शासकीय कर्मचारी लॉगिन", "সরকারি কর্মী লগইন", "அரசு ஊழியர் உள்நுழைவு", "ప్రభుత్వ సిబ్బంది లాగిన్", "સરકારી કર્મચારી લૉગિન", "ಸರ್ಕಾರಿ ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್", "സർക്കാർ ജീവനക്കാരുടെ ലോഗിൻ", "ਸਰਕਾਰੀ ਸਟਾਫ ਲਾਗਇਨ"],
+  "Control Room Staff Login": ["नियंत्रण कक्ष कर्मचारी लॉगिन", "नियंत्रण कक्ष कर्मचारी लॉगिन", "কন্ট্রোল রুম কর্মী লগইন", "கட்டுப்பாட்டு அறை ஊழியர் உள்நுழைவு", "కంట్రోల్ రూమ్ సిబ్బంది లాగిన్", "કંટ્રોલ રૂમ કર્મચારી લૉગિન", "ನಿಯಂತ್ರಣ ಕೊಠಡಿ ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್", "കൺട്രോൾ റൂം ജീവനക്കാരുടെ ലോഗിൻ", "ਕੰਟਰੋਲ ਰੂਮ ਸਟਾਫ ਲਾਗਇਨ"],
+  "Username": ["उपयोगकर्ता नाम", "वापरकर्तानाव", "ব্যবহারকারীর নাম", "பயனர் பெயர்", "వినియోగదారు పేరు", "વપરાશકર્તા નામ", "ಬಳಕೆದಾರ ಹೆಸರು", "ഉപയോക്തൃനാമം", "ਵਰਤੋਂਕਾਰ ਨਾਮ"],
+  "Password": ["पासवर्ड", "पासवर्ड", "পাসওয়ার্ড", "கடவுச்சொல்", "పాస్‌వర్డ్", "પાસવર્ડ", "ಪಾಸ್‌ವರ್ಡ್", "പാസ്‌വേഡ്", "ਪਾਸਵਰਡ"],
+  "Login to Portal": ["पोर्टल में लॉगिन करें", "पोर्टलवर लॉगिन करा", "পোর্টালে লগইন করুন", "போர்ட்டலில் உள்நுழைக", "పోర్టల్‌లో లాగిన్ అవ్వండి", "પોર્ટલમાં લૉગિન કરો", "ಪೋರ್ಟಲ್‌ಗೆ ಲಾಗಿನ್ ಮಾಡಿ", "പോർട്ടലിൽ ലോഗിൻ ചെയ്യുക", "ਪੋਰਟਲ ਵਿੱਚ ਲਾਗਇਨ ਕਰੋ"],
+  "Forgot password?": ["पासवर्ड भूल गए?", "पासवर्ड विसरलात?", "পাসওয়ার্ড ভুলে গেছেন?", "கடவுச்சொல் மறந்ததா?", "పాస్‌వర్డ్ మర్చిపోయారా?", "પાસવર્ડ ભૂલી ગયા?", "ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?", "പാസ്‌വേഡ് മറന്നോ?", "ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?"],
+  "Hospital email or username": ["अस्पताल का ईमेल या उपयोगकर्ता नाम", "रुग्णालयाचा ईमेल किंवा वापरकर्तानाव", "হাসপাতালের ইমেল বা ব্যবহারকারীর নাম", "மருத்துவமனை மின்னஞ்சல் அல்லது பயனர் பெயர்", "ఆసుపత్రి ఇమెయిల్ లేదా వినియోగదారు పేరు", "હોસ્પિટલ ઇમેઇલ અથવા વપરાશકર્તા નામ", "ಆಸ್ಪತ್ರೆ ಇಮೇಲ್ ಅಥವಾ ಬಳಕೆದಾರ ಹೆಸರು", "ആശുപത്രി ഇമെയിൽ അല്ലെങ്കിൽ ഉപയോക്തൃനാമം", "ਹਸਪਤਾਲ ਈਮੇਲ ਜਾਂ ਵਰਤੋਂਕਾਰ ਨਾਮ"],
+  "Hospital Dashboard": ["अस्पताल डैशबोर्ड", "रुग्णालय डॅशबोर्ड", "হাসপাতাল ড্যাশবোর্ড", "மருத்துவமனை முகப்பு", "ఆసుపత్రి డాష్‌బోర్డ్", "હોસ્પિટલ ડેશબોર્ડ", "ಆಸ್ಪತ್ರೆ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್", "ആശുപത്രി ഡാഷ്‌ബോർഡ്", "ਹਸਪਤਾਲ ਡੈਸ਼ਬੋਰਡ"],
+  "State Government Dashboard": ["राज्य सरकार डैशबोर्ड", "राज्य शासन डॅशबोर्ड", "রাজ্য সরকার ড্যাশবোর্ড", "மாநில அரசு முகப்பு", "రాష్ట్ర ప్రభుత్వ డాష్‌బోర్డ్", "રાજ્ય સરકાર ડેશબોર્ડ", "ರಾಜ್ಯ ಸರ್ಕಾರದ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್", "സംസ്ഥാന സർക്കാർ ഡാഷ്‌ബോർഡ്", "ਰਾਜ ਸਰਕਾਰ ਡੈਸ਼ਬੋਰਡ"],
+  "Control Room Dashboard": ["नियंत्रण कक्ष डैशबोर्ड", "नियंत्रण कक्ष डॅशबोर्ड", "কন্ট্রোল রুম ড্যাশবোর্ড", "கட்டுப்பாட்டு அறை முகப்பு", "కంట్రోల్ రూమ్ డాష్‌బోర్డ్", "કંટ્રોલ રૂમ ડેશબોર્ડ", "ನಿಯಂತ್ರಣ ಕೊಠಡಿ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್", "കൺട്രോൾ റൂം ഡാഷ്‌ബോർഡ്", "ਕੰਟਰੋਲ ਰੂਮ ਡੈਸ਼ਬੋਰਡ"],
+  "Incoming Calls": ["आने वाली कॉल", "येणारे कॉल", "ইনকামিং কল", "உள்வரும் அழைப்புகள்", "ఇన్‌కమింగ్ కాల్స్", "આવતા કૉલ", "ಒಳಬರುವ ಕರೆಗಳು", "വരുന്ന കോളുകൾ", "ਆਉਣ ਵਾਲੀਆਂ ਕਾਲਾਂ"],
+  "Hospitals": ["अस्पताल", "रुग्णालये", "হাসপাতাল", "மருத்துவமனைகள்", "ఆసుపత్రులు", "હોસ્પિટલો", "ಆಸ್ಪತ್ರೆಗಳು", "ആശുപത്രികൾ", "ਹਸਪਤਾਲ"],
+  "Ambulance Fleet": ["एम्बुलेंस बेड़ा", "रुग्णवाहिका ताफा", "অ্যাম্বুলেন্স বহর", "ஆம்புலன்ஸ் குழு", "అంబులెన్స్ సమూహం", "એમ્બ્યુલન્સ કાફલો", "ಆಂಬುಲೆನ್ಸ್ ಪಡೆ", "ആംബുലൻസ് നിര", "ਐਂਬੂਲੈਂਸ ਫਲੀਟ"],
+  "Sign in to your AAMBU hospital workspace": ["अपने AAMBU अस्पताल पोर्टल में लॉगिन करें", "तुमच्या AAMBU रुग्णालय पोर्टलवर लॉगिन करा"],
+  "Sign in to your AAMBU government workspace": ["अपने AAMBU सरकारी पोर्टल में लॉगिन करें", "तुमच्या AAMBU शासकीय पोर्टलवर लॉगिन करा"],
+  "Sign in to your 108 emergency workspace": ["108 आपातकालीन पोर्टल में लॉगिन करें", "108 आपत्कालीन पोर्टलवर लॉगिन करा"],
+  "Enter your username": ["अपना उपयोगकर्ता नाम दर्ज करें", "तुमचे वापरकर्तानाव टाका"],
+  "Enter your email or username": ["ईमेल या उपयोगकर्ता नाम दर्ज करें", "ईमेल किंवा वापरकर्तानाव टाका"],
+  "Enter your password": ["पासवर्ड दर्ज करें", "पासवर्ड टाका"],
+  "Remember me": ["मुझे याद रखें", "मला लक्षात ठेवा"],
+  "Remember my username": ["मेरा उपयोगकर्ता नाम याद रखें", "माझे वापरकर्तानाव लक्षात ठेवा"],
+  "Register Hospital": ["अस्पताल पंजीकरण", "रुग्णालय नोंदणी"],
+  "Track Application": ["आवेदन की स्थिति देखें", "अर्जाची स्थिती पहा"],
+  "New to AAMBU?": ["AAMBU पर नए हैं?", "AAMBU वर नवीन आहात?"],
+  "Verify your login": ["लॉगिन सत्यापित करें", "लॉगिनची पडताळणी करा"],
+  "Verification code": ["सत्यापन कोड", "पडताळणी कोड"],
+  "Resend code": ["कोड फिर भेजें", "कोड पुन्हा पाठवा"],
+  "Signing in…": ["लॉगिन हो रहा है…", "लॉगिन करत आहे…"],
+  "District Dashboard": ["जिला डैशबोर्ड", "जिल्हा डॅशबोर्ड"],
+  "No patients on the way": ["कोई मरीज़ रास्ते में नहीं है", "कोणताही रुग्ण मार्गावर नाही"],
+  "1 patient on the way": ["1 मरीज़ रास्ते में है", "1 रुग्ण मार्गावर आहे"],
+  "{n} patients on the way": ["{n} मरीज़ रास्ते में हैं", "{n} रुग्ण मार्गावर आहेत"],
+  "Next arrival in about {n} min": ["अगला आगमन लगभग {n} मिनट में", "पुढील आगमन सुमारे {n} मिनिटांत"],
+  "New 108 pre-alerts will appear here": ["नई 108 पूर्व सूचनाएँ यहाँ दिखेंगी", "नवीन 108 पूर्वसूचना येथे दिसतील"],
+  "{free} of {total} beds available": ["{total} में से {free} बिस्तर उपलब्ध", "{total} पैकी {free} खाटा उपलब्ध"],
+  "{n} occupied, {r} reserved or offline": ["{n} भरे हुए, {r} आरक्षित या ऑफलाइन", "{n} व्यापलेल्या, {r} आरक्षित किंवा ऑफलाइन"],
+  "{n} incidents reported today": ["आज {n} घटनाएँ दर्ज हुईं", "आज {n} घटनांची नोंद"],
+  "{n} open incidents": ["{n} खुले मामले", "{n} प्रलंबित घटना"],
+  "{n} beds available": ["{n} बिस्तर उपलब्ध", "{n} खाटा उपलब्ध"],
+  "{n} ICU beds available": ["{n} आईसीयू बिस्तर उपलब्ध", "{n} आयसीयू खाटा उपलब्ध"],
+  "No bed figures reported yet": ["बिस्तरों की जानकारी उपलब्ध नहीं है", "खाटांची माहिती अद्याप उपलब्ध नाही"],
+  "No ICU figures reported yet": ["आईसीयू की जानकारी उपलब्ध नहीं है", "आयसीयूची माहिती अद्याप उपलब्ध नाही"],
+  "Open Incidents": ["खुले मामले", "प्रलंबित घटना"],
+  "Ambulances Available": ["उपलब्ध एम्बुलेंस", "उपलब्ध रुग्णवाहिका"],
+  "Beds Available": ["उपलब्ध बिस्तर", "उपलब्ध खाटा"],
+  "ICU Beds Available": ["उपलब्ध आईसीयू बिस्तर", "उपलब्ध आयसीयू खाटा"],
+  "active cases": ["सक्रिय मामले", "सक्रिय प्रकरणे"],
+  "call records returned": ["कॉल रिकॉर्ड प्राप्त हुए", "कॉल नोंदी मिळाल्या"],
+  "ambulances available": ["एम्बुलेंस उपलब्ध", "रुग्णवाहिका उपलब्ध"],
+  "See where each unit was last reported": ["प्रत्येक एम्बुलेंस का अंतिम दर्ज स्थान देखें", "प्रत्येक रुग्णवाहिकेचे शेवटचे नोंदवलेले स्थान पहा"],
+  "Manage your account, notifications and appearance.": ["अपना खाता, सूचनाएँ और दिखावट प्रबंधित करें।", "तुमचे खाते, सूचना आणि स्वरूप व्यवस्थापित करा."],
+  "Full Name": ["पूरा नाम", "पूर्ण नाव"],
+  "Profile & Settings": ["प्रोफ़ाइल और सेटिंग्स", "प्रोफाइल आणि सेटिंग्ज"],
+  "Preferences saved.": ["प्राथमिकताएँ सहेजी गईं।", "प्राधान्ये जतन केली."],
+  "Save Changes": ["बदलाव सहेजें", "बदल जतन करा"],
+  "Light Mode": ["लाइट मोड", "प्रकाश मोड"],
+  "Dark Mode": ["डार्क मोड", "गडद मोड"],
+  "System Default": ["सिस्टम डिफ़ॉल्ट", "प्रणालीचे मूळ स्वरूप"],
 };
 
 type Ctx = { lang: LangCode; setLang: (l: LangCode) => void; tr: (s: string) => string };
 const LangContext = createContext<Ctx>({ lang: "en", setLang: () => {}, tr: (s) => s });
-export const useLang = () => useContext(LangContext);
+export function useLang() {
+  const ctx = useContext(LangContext);
+  function format(key: string, values: Record<string, string | number>, fallback?: string) {
+    const template = ctx.tr(key);
+    if (template === key && fallback !== undefined) return fallback;
+    return template.replace(/\{(\w+)\}/g, (token, name) => String(values[name] ?? token));
+  }
+  return { ...ctx, format };
+}
+
+const KEY = "aambu-lang";
+const preferenceNames = LANGS.map(item => item.preference);
+export function preferenceName(code: LangCode) {
+  return preferenceNames[LANGS.findIndex(item => item.code === code)];
+}
+function valid(value?: string | null): value is LangCode {
+  return LANGS.some(item => item.code === value);
+}
+function stored(): LangCode | undefined {
+  try {
+    const entry = document.cookie.split(/;\s*/).find(item => item.startsWith(KEY + "="));
+    const code = entry?.slice(KEY.length + 1);
+    if (valid(code)) return code;
+  } catch {}
+  try {
+    const code = localStorage.getItem(KEY);
+    if (valid(code)) return code;
+  } catch {}
+}
+function persist(code: LangCode) {
+  try { localStorage.setItem(KEY, code); } catch {}
+  try {
+    const domain = /^(hospital|government|108)\.aambu\.in$/.test(location.hostname) ? "; Domain=aambu.in" : "";
+    const secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = KEY + "=" + code + "; Path=/; Max-Age=31536000; SameSite=Lax" + domain + secure;
+  } catch {}
+}
+
+export function translate(lang: LangCode, text: string) {
+  if (lang === "en") return text;
+  const key = text.trim().replace(/\s+→$/, "");
+  const value = D[key]?.[ORDER.indexOf(lang)] ?? extra[key]?.[lang];
+  return value ? text.replace(key, value) : text;
+}
+export function LocalLabel({ children }: { children: ReactNode }) {
+  const { tr } = useLang();
+  return <>{typeof children === "string" ? tr(children) : children}</>;
+}
 
 export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setL] = useState<LangCode>("en");
-  useEffect(() => {
-    try { const s = localStorage.getItem("aambu-lang") as LangCode | null; if (s && LANGS.some((l) => l.code === s)) setL(s); } catch {}
+  const [lang, setL] = useState<LangCode>(config.default_language);
+  const setLang = useCallback((code: LangCode) => {
+    if (!valid(code)) return;
+    setL(code);
+    persist(code);
   }, []);
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
-  const setLang = useCallback((l: LangCode) => { setL(l); try { localStorage.setItem("aambu-lang", l); } catch {} }, []);
-  const tr = useCallback((s: string) => {
-    if (lang === "en") return s;
-    const i = ORDER.indexOf(lang);
-    return D[s]?.[i] ?? s;
-  }, [lang]);
+  useEffect(() => {
+    const sync = () => {
+      const code = stored();
+      if (code) setL(code);
+    };
+    sync();
+    window.addEventListener("focus", sync);
+    window.addEventListener("pageshow", sync);
+    window.addEventListener("storage", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.removeEventListener("focus", sync);
+      window.removeEventListener("pageshow", sync);
+      window.removeEventListener("storage", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, []);
+  useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = lang === "ur" ? "rtl" : "ltr"; }, [lang]);
+  const tr = useCallback((s: string) => translate(lang, s), [lang]);
   return <LangContext.Provider value={{ lang, setLang, tr }}>{children}</LangContext.Provider>;
+}
+
+export function useHospitalLanguageDefault(saved?: string) {
+  const { setLang } = useLang();
+  useEffect(() => {
+    const item = LANGS.find(l => preferenceName(l.code) === saved);
+    if (item && !stored()) setLang(item.code);
+  }, [saved, setLang]);
 }
 
 export function LanguageSelect({ variant = "header" }: { variant?: "header" | "footer" }) {
